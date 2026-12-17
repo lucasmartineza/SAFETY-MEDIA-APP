@@ -64,7 +64,7 @@
    "visible": true,
    "deleted": false,
    "createdAt": 1797528753495,
-   "updatedAt": 1797528753496,
+   "updatedAt": 1797529413861,
    "coords": [
     [
      -64.644702,
@@ -233,5 +233,5 @@
    "off": 198
   }
  },
- "savedAt": "2026-12-17T17:34:35.880Z"
+ "savedAt": "2026-12-17T17:43:35.843Z"
 }
