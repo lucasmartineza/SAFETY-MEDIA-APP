@@ -8,9 +8,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <style>
-:root{--glass:rgba(18,20,24,.62);--line:rgba(255,255,255,.14);--ink:#f2f4f6;--mute:#a9b1ba;--cyan:#00c0d8;--ok:#2fd26b;--no:#ff3b30;--warn:#ffcc00}
+:root{--glass:rgba(7,30,28,.66);--line:rgba(255,255,255,.14);--ink:#f2f4f6;--mute:#a9b1ba;--cyan:#1fb5a5;--ok:#2fd26b;--no:#ff3b30;--warn:#ffcc00}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#0b0d10;color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;background:#061413;color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
 #map{position:absolute;inset:0}
 .glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 h1,h2{font-family:'Space Grotesk',Inter,sans-serif;margin:0;font-weight:600}
@@ -55,7 +55,7 @@ input[type=range]{width:100%;accent-color:var(--cyan)}
 .kpi{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:8px 9px}
 .kpi b{display:block;font:600 20px/1.1 'Space Grotesk',Inter,sans-serif}
 .kpi span{font-size:11.5px;color:var(--mute);line-height:1.25;display:block;margin-top:2px}
-.pass{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:8px;background:rgba(0,192,216,.09);border:1px solid rgba(0,192,216,.35);border-radius:12px;padding:8px 10px}
+.pass{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:8px;background:rgba(31,181,165,.09);border:1px solid rgba(31,181,165,.35);border-radius:12px;padding:8px 10px}
 .pass label{font-weight:600;font-size:13px}
 .pass input{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:9px;padding:5px 6px;font-size:16px;color-scheme:dark;width:7.6em}
 .pass .out{text-align:end;font-size:12.5px;color:var(--mute);line-height:1.25}
@@ -126,10 +126,10 @@ input[type=range]{width:100%;accent-color:var(--cyan)}
       <span><i class="sw" style="background:var(--no)"></i>Prohibida</span>
       <span><i class="sw" style="background:var(--warn)"></i>Precaución</span>
       <span><i class="sw" style="background:#ffb000"></i>Tramo al sol</span>
-      <span><i class="sw" style="background:#4b6bff"></i>Tramo en sombra</span>
+      <span><i class="sw" style="background:#1d7a73"></i>Tramo en sombra</span>
       <span><i class="sw" style="background:#fff"></i>Tramo (sin cálculo)</span>
       <span><i class="sw" style="background:linear-gradient(90deg,#ffd36b,rgba(255,211,107,0))"></i>Luz del sol</span>
-      <span><i class="sw" style="background:repeating-linear-gradient(90deg,#00c0d8 0 5px,transparent 5px 8px)"></i>Ruta desde asistencia</span>
+      <span><i class="sw" style="background:repeating-linear-gradient(90deg,#1fb5a5 0 5px,transparent 5px 8px)"></i>Ruta desde asistencia</span>
     </div>
     <div class="note">Zonas, puntos recomendados e indicaciones se cargan desde tu app de trabajo. La ruta desde la asistencia es la más corta por camino: puede pasar por otro tramo cerrado, verificala con el itinerario de enlaces.</div>
   </div>
@@ -313,7 +313,7 @@ function init(){
   map.addLayer({id:'sbar',type:'line',source:'sbar',layout:{'line-cap':'round'},paint:{'line-color':'#fff7d6','line-width':5}});
   map.addSource('route',{type:'geojson',data:E0});
   map.addLayer({id:'routecase',type:'line',source:'route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#001018','line-width':6,'line-opacity':0.6}});
-  map.addLayer({id:'route',type:'line',source:'route',layout:{'line-join':'round'},paint:{'line-color':'#00c0d8','line-width':3,'line-dasharray':[2,1.4]}});
+  map.addLayer({id:'route',type:'line',source:'route',layout:{'line-join':'round'},paint:{'line-color':'#1fb5a5','line-width':3,'line-dasharray':[2,1.4]}});
   svcMarker=new maplibregl.Marker({element:el('<span>AS</span>','flag svc')}).setLngLat(EVENT.service.p).setPopup(new maplibregl.Popup({offset:16,closeButton:false}).setHTML('<b>'+EVENT.service.name+'</b>'));
   map.addSource('zones',{type:'geojson',data:demoGeo()});
   map.addLayer({id:'zfill',type:'fill',source:'zones',paint:{'fill-color':['get','c'],'fill-opacity':0.38}});
@@ -372,7 +372,7 @@ function drawStage(){
   if(!want){fs.push({type:'Feature',properties:{c:'#ffffff'},geometry:{type:'LineString',coordinates:cur.line}})}
   else{let seg=[cur.pts[0].p],st=cur.sunState[0];
     for(let i=1;i<cur.pts.length;i++){seg.push(cur.pts[i].p);const ns=cur.sunState[i];
-      if(ns!==st||i===cur.pts.length-1){fs.push({type:'Feature',properties:{c:st===true?'#4b6bff':st===false?'#ffb000':'#ffffff'},geometry:{type:'LineString',coordinates:seg}});seg=[cur.pts[i].p];st=ns}}}
+      if(ns!==st||i===cur.pts.length-1){fs.push({type:'Feature',properties:{c:st===true?'#1d7a73':st===false?'#ffb000':'#ffffff'},geometry:{type:'LineString',coordinates:seg}});seg=[cur.pts[i].p];st=ns}}}
   map.getSource('stage').setData({type:'FeatureCollection',features:fs});
 }
 
@@ -467,10 +467,10 @@ $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').classList.remove('on'
 addEventListener('keydown',e=>{if(e.key==='Escape')$('sheet').classList.remove('on')});
 
 /* ---------- datos cargados desde la app de trabajo (data/proyecto.json) ---------- */
-const DK={foto:{l:'Punto de foto recomendado',i:'◉',c:'#ffffff'},acceso:{l:'Ingreso a pie',i:'A',c:'#2fd26b'},estac:{l:'Estacionamiento',i:'P',c:'#00c0d8'},rescate:{l:'Rescate / ambulancia',i:'+',c:'#ff3b30'},
-  radio:{l:'Puesto de radio',i:'R',c:'#4f8bff'},peligro:{l:'Peligro',i:'!',c:'#ffcc00'},senal:{l:'Señal celular',i:'S',c:'#b08cff'},info:{l:'Información',i:'i',c:'#d0d5da'}};
-const DZK={ok:{l:'Zona habilitada para prensa',c:'#2fd26b'},park:{l:'Zona de estacionamiento',c:'#3aa0ff'},no:{l:'Zona prohibida',c:'#ff3b30'},warn:{l:'Zona de precaución',c:'#ffcc00'}};
-const DL={alt:{l:'Acceso por camino alternativo',c:'#c58bff'},acceso:{l:'Camino de ingreso',c:'#2fd26b'},salida:{l:'Camino de salida',c:'#00c0d8'},evac:{l:'Evacuación',c:'#ff3b30'}};
+const DK={foto:{l:'Punto de foto recomendado',i:'◉',c:'#ffffff'},acceso:{l:'Ingreso a pie',i:'A',c:'#2fd26b'},estac:{l:'Estacionamiento',i:'P',c:'#1fb5a5'},rescate:{l:'Rescate / ambulancia',i:'+',c:'#ff3b30'},
+  radio:{l:'Puesto de radio',i:'R',c:'#7fe8da'},peligro:{l:'Peligro',i:'!',c:'#ffcc00'},senal:{l:'Señal celular',i:'S',c:'#b8efe7'},info:{l:'Información',i:'i',c:'#d0d5da'}};
+const DZK={ok:{l:'Zona habilitada para prensa',c:'#2fd26b'},park:{l:'Zona de estacionamiento',c:'#4fd1c1'},no:{l:'Zona prohibida',c:'#ff3b30'},warn:{l:'Zona de precaución',c:'#ffcc00'}};
+const DL={alt:{l:'Acceso por camino alternativo',c:'#9fe5dc'},acceso:{l:'Camino de ingreso',c:'#2fd26b'},salida:{l:'Camino de salida',c:'#1fb5a5'},evac:{l:'Evacuación',c:'#ff3b30'}};
 const SPOTL={lomo:'Lomo',curva:'Curva',panor:'Panorámica',vado:'Vado',multi:'Multipunto'};
 const starsH=n=>n?'★'.repeat(n)+'☆'.repeat(5-n):'';
 const escH=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -494,7 +494,7 @@ function popupHTML(it){
   const prev=it.km!=null?[...same].reverse().find(x=>x.km<=it.km):null,next=it.km!=null?same.find(x=>x.km>it.km):null;
   const km=v=>(+v).toFixed(2).replace('.',',');
   let h=`<b style="font-size:14px">${escH(it.title||kind||'')}</b>${it.title&&kind?`<br><span style="color:#a9b1ba">${escH(kind)}</span>`:''}`;
-  const sp=[it.spot&&SPOTL[it.spot],it.rank&&starsH(it.rank)].filter(Boolean);if(sp.length)h+=`<div style="margin-top:4px;color:#ffcc00;font-weight:600">${escH(sp.join(' · '))}</div>`;
+  const sp=[it.spot&&SPOTL[it.spot],it.rank&&starsH(it.rank)].filter(Boolean);if(sp.length)h+=`<div style="margin-top:4px;color:#7fe8da;font-weight:600">${escH(sp.join(' · '))}</div>`;
   if(it.msg)h+=`<div style="margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(255,204,0,.15);border:1px solid rgba(255,204,0,.45)">${escH(it.msg)}</div>`;
   if(it.type==='photo'&&it.path)h+=`<img src="${escH(it.path)}" alt="" style="width:100%;border-radius:8px;margin-top:6px;display:block">`;
   if(it.type==='photo'&&it.mm)h+=`<div style="margin-top:6px"><b>${it.mm} mm</b> equivalente full frame · lente sugerido ${escH(lensFor(it.mm))}</div>`;
@@ -525,7 +525,7 @@ function drawData(){
       const pop=new maplibregl.Popup({offset:18,closeButton:true,maxWidth:'320px'});pop.on('open',()=>pop.setHTML(popupHTML(i)));pop.setHTML(popupHTML(i));
       dMarkers.push(new maplibregl.Marker({element:e}).setLngLat(i.coords).setPopup(pop).addTo(map))}
     if(i.type==='callout'&&on('tCall')){const d=el('','');d.style.cssText='width:8px;height:8px;border-radius:50%;background:#fff';dMarkers.push(new maplibregl.Marker({element:d}).setLngLat(i.coords).addTo(map));
-      const t=el('','');t.textContent=i.title||'';t.style.cssText='background:rgba(15,17,20,.9);border:1px solid rgba(255,255,255,.2);border-left:3px solid #00c0d8;color:#fff;padding:5px 9px;border-radius:8px;font:600 12.5px Inter;white-space:nowrap;cursor:pointer';
+      const t=el('','');t.textContent=i.title||'';t.style.cssText='background:rgba(15,17,20,.9);border:1px solid rgba(255,255,255,.2);border-left:3px solid #1fb5a5;color:#fff;padding:5px 9px;border-radius:8px;font:600 12.5px Inter;white-space:nowrap;cursor:pointer';
       const pop=new maplibregl.Popup({offset:14,maxWidth:'320px'});pop.on('open',()=>pop.setHTML(popupHTML(i)));pop.setHTML(popupHTML(i));
       dMarkers.push(new maplibregl.Marker({element:t}).setLngLat(i.label).setPopup(pop).addTo(map))}}}
 ['tPhotos','tAccess','tCall','tExtra'].forEach(id=>$(id).addEventListener('change',drawData));
@@ -539,10 +539,10 @@ function drawProfile(){
   $('pstats').innerHTML=`<b>${cur.len.toFixed(2)} km</b> · mín <b>${Math.round(mn)} m</b> · máx <b>${Math.round(mx)} m</b> · sube <b>${Math.round(up)} m</b> · baja <b>${Math.round(dn)} m</b>`;
   const l=38,r=8,t=6,b=24,sx=k=>l+k/cur.len*(W-l-r),rng=Math.max(20,mx-mn),sy=h=>t+(1-(h-mn)/rng)*(H-t-b-8);
   const path=P.map((q,i)=>(i?'L':'M')+sx(q.km).toFixed(1)+','+sy(q.h).toFixed(1)).join('');
-  let strip='';if(cur.sunState&&$('tShade').checked)cur.pts.forEach((q,i)=>{if(i===0)return;const s=cur.sunState[i];strip+=`<rect x="${sx(cur.pts[i-1].km)}" y="${H-b-5}" width="${Math.max(0.6,sx(q.km)-sx(cur.pts[i-1].km))+0.4}" height="5" fill="${s===true?'#4b6bff':s===false?'#ffb000':'#666'}"/>`});
+  let strip='';if(cur.sunState&&$('tShade').checked)cur.pts.forEach((q,i)=>{if(i===0)return;const s=cur.sunState[i];strip+=`<rect x="${sx(cur.pts[i-1].km)}" y="${H-b-5}" width="${Math.max(0.6,sx(q.km)-sx(cur.pts[i-1].km))+0.4}" height="5" fill="${s===true?'#1d7a73':s===false?'#ffb000':'#666'}"/>`});
   const ticks=[];const st=cur.len>15?5:cur.len>6?2:cur.len>2?0.5:0.25;for(let k=0;k<=cur.len+1e-6;k+=st)ticks.push(k);
   const marks=cur.id===DEMO.stage?DEMO.zones.map(z=>`<rect x="${sx(z.a)}" y="${t}" width="${sx(z.b)-sx(z.a)}" height="${H-t-b-6}" fill="${COL[z.k]}" opacity=".16"/>`).join(''):'';
-  svg.innerHTML=`<defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00c0d8" stop-opacity=".45"/><stop offset="1" stop-color="#00c0d8" stop-opacity="0"/></linearGradient></defs>`+marks+
+  svg.innerHTML=`<defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1fb5a5" stop-opacity=".45"/><stop offset="1" stop-color="#1fb5a5" stop-opacity="0"/></linearGradient></defs>`+marks+
     `<path d="${path}L${sx(P[P.length-1].km)},${H-b-6}L${sx(P[0].km)},${H-b-6}Z" fill="url(#gf)"/><path d="${path}" fill="none" stroke="#e8f8fb" stroke-width="1.6"/>`+strip+
     ticks.map(k=>`<text x="${sx(k)}" y="${H-6}" text-anchor="middle" font-size="11" fill="#a9b1ba">${+k.toFixed(2)} km</text>`).join('')+
     [mn,mx].map(h=>`<text x="${l-6}" y="${sy(h)+4}" text-anchor="end" font-size="11" fill="#a9b1ba">${Math.round(h)}</text>`).join('')+
@@ -578,11 +578,11 @@ map.on('rotate',syncView);map.on('pitch',syncView);
 <style>
 .pin{width:32px;height:32px;border-radius:50%;background:rgba(15,17,20,.8);border:2px solid var(--c);display:grid;place-items:center;color:var(--c);font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.5)}
 .flag{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 13px 'Space Grotesk';box-shadow:0 2px 8px rgba(0,0,0,.6)}
-.flag.start{background:#fff;color:#111}.flag.svc{width:34px;background:#00c0d8;color:#00262c;font-size:12px}.flag.fin{background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/10px 10px;color:transparent;border:2px solid #fff}
+.flag.start{background:#fff;color:#111}.flag.svc{width:34px;background:#1fb5a5;color:#032b27;font-size:12px}.flag.fin{background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/10px 10px;color:transparent;border:2px solid #fff}
 .sunmk{pointer-events:none;filter:drop-shadow(0 0 6px rgba(255,204,51,.8))}
-.hdot{width:14px;height:14px;border-radius:50%;background:#00c0d8;border:2px solid #fff;pointer-events:none;position:relative}
+.hdot{width:14px;height:14px;border-radius:50%;background:#1fb5a5;border:2px solid #fff;pointer-events:none;position:relative}
 .hdot::after{content:attr(data-t);position:absolute;left:18px;top:-6px;white-space:nowrap;background:rgba(15,17,20,.85);color:#fff;font:12px Inter;padding:3px 7px;border-radius:7px}
-.maplibregl-popup-content{background:rgba(18,20,24,.9);color:#f2f4f6;border-radius:12px;font:13px/1.4 Inter;backdrop-filter:blur(10px)}
+.maplibregl-popup-content{background:rgba(7,30,28,.94);color:#f2f4f6;border-radius:12px;font:13px/1.4 Inter;backdrop-filter:blur(10px)}
 .maplibregl-popup-tip{display:none}
 .lightinfo{margin-top:4px;color:#ffcc33}
 .maplibregl-ctrl-group{background:var(--glass)!important;backdrop-filter:blur(12px)}
