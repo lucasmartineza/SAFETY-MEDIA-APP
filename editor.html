@@ -86,8 +86,10 @@ label.f{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
 .pin{width:30px;height:30px;border-radius:50%;background:rgba(15,17,20,.85);border:2px solid var(--c);display:grid;place-items:center;color:var(--c);font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.5)}
 .pin.sel{outline:3px solid #fff;outline-offset:2px}
 .pin.hid{opacity:.4}
-.pin.photo{width:40px;height:40px;border-radius:10px;overflow:hidden;padding:0;background:#222 center/cover}
+.pin.photo{width:40px;height:40px;border-radius:10px;padding:0;background:#222 center/cover}
 .pin.photo b{position:absolute;bottom:-6px;right:-6px;background:var(--cyan);color:#00262c;border-radius:6px;font-size:10px;padding:1px 4px}
+.bdg{position:absolute;top:100%;left:50%;transform:translate(-50%,4px);white-space:nowrap;background:rgba(15,17,20,.92);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:6px;font:600 10.5px Inter;padding:1px 5px;pointer-events:none}
+.stars button{border:0;background:none;font-size:24px;color:#ffcc00;padding:0 2px;min-width:34px;min-height:40px}
 .vx{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--cyan);cursor:grab}
 .callout{background:rgba(15,17,20,.9);border:1px solid var(--line);border-left:3px solid var(--cyan);color:#fff;padding:5px 9px;border-radius:8px;font:600 12.5px Inter;white-space:nowrap;cursor:pointer}
 .callout.sel{outline:2px solid #fff}
@@ -137,6 +139,8 @@ label.f{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
   <button data-t="point" data-tip="Punto" aria-label="Punto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></button>
   <button data-t="zone" data-tip="Zona (habilitada, prohibida, precaución)" aria-label="Zona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7l7-4 9 5-2 10-9 3-5-6z"/></svg></button>
   <button data-t="line" data-tip="Camino de acceso o salida" aria-label="Camino"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5"><path d="M3 20c4-1 4-7 9-8s5-6 9-8"/></svg></button>
+  <button data-t="zone" data-preset="park" data-tip="Zona de estacionamiento" aria-label="Zona de estacionamiento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M10 17V7h3.5a3 3 0 0 1 0 6H10"/></svg></button>
+  <button data-t="line" data-preset="alt" data-tip="Acceso por camino alternativo" aria-label="Camino alternativo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20c3-6 7-6 8-11M12 9c1-3 4-5 8-5" stroke-dasharray="3 2.5"/><path d="M16 4h4v4"/></svg></button>
   <button data-t="callout" data-tip="Llamador (etiqueta con flecha)" aria-label="Llamador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="12" height="7" rx="2"/><path d="M9 9l-5 11"/><circle cx="4" cy="20" r="1.5"/></svg></button>
   <hr>
   <button data-a="photos" data-tip="Cargar fotos (se ubican por GPS)" aria-label="Cargar fotos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l2-3h4l2 3"/></svg></button>
@@ -215,8 +219,11 @@ const KINDS={
   peligro:{l:'Peligro',i:'!',c:'#ffcc00'},
   senal:{l:'Señal celular',i:'S',c:'#b08cff'},
   info:{l:'Información',i:'i',c:'#d0d5da'}};
-const ZK={ok:{l:'Habilitada prensa',c:'#2fd26b'},no:{l:'Prohibida',c:'#ff3b30'},warn:{l:'Precaución',c:'#ffcc00'}};
-const LK={acceso:{l:'Camino de ingreso',c:'#2fd26b'},salida:{l:'Camino de salida',c:'#00c0d8'},evac:{l:'Evacuación',c:'#ff3b30'}};
+const ZK={ok:{l:'Habilitada prensa',c:'#2fd26b'},park:{l:'Estacionamiento',c:'#3aa0ff'},no:{l:'Prohibida',c:'#ff3b30'},warn:{l:'Precaución',c:'#ffcc00'}};
+const LK={alt:{l:'Camino alternativo',c:'#c58bff'},acceso:{l:'Camino de ingreso',c:'#2fd26b'},salida:{l:'Camino de salida',c:'#00c0d8'},evac:{l:'Evacuación',c:'#ff3b30'}};
+const SPOT={lomo:{l:'Lomo'},curva:{l:'Curva'},panor:{l:'Panorámica'},vado:{l:'Vado'},multi:{l:'Multipunto'}};
+const stars=n=>n?'★'.repeat(n)+'☆'.repeat(5-n):'';
+const hasSpot=i=>i.type==='photo'||(i.type==='point'&&i.kind==='foto');
 const TYPE_L={point:'Punto',zone:'Zona',line:'Camino',callout:'Llamador',photo:'Foto'};
 function lensFor(mm){if(!mm)return '';if(mm<=20)return 'Ultra gran angular 14–24 mm';if(mm<=35)return 'Gran angular 16–35 mm';if(mm<=70)return 'Normal 24–70 mm';if(mm<=200)return 'Tele 70–200 mm';if(mm<=400)return 'Tele 100–400 mm';return 'Súper tele 200–600 mm o más'}
 function signalClass(sig){if(!sig)return null;if(sig.ok===false)return {l:'Sin señal',c:'#ff3b30'};if(sig.mbps<1||sig.ms>900)return {l:'Mala',c:'#ff9500'};if(sig.mbps<5)return {l:'Regular',c:'#ffcc00'};return {l:'Buena',c:'#2fd26b'}}
@@ -358,8 +365,9 @@ function fitStage(){if(!mapReady)return;map.setPaintProperty('st','line-color',[
    DIBUJO
    ===================================================================== */
 let mode='select',draft=[],sel=null,vxMarkers=[];
-document.querySelectorAll('#tools button[data-t]').forEach(b=>b.onclick=()=>setMode(b.dataset.t));
-function setMode(m){cancelDraft();mode=m;document.querySelectorAll('#tools button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===m));
+let preset=null;
+document.querySelectorAll('#tools button[data-t]').forEach(b=>b.onclick=()=>{setMode(b.dataset.t,b.dataset.preset||null);b.classList.add('on')});
+function setMode(m,pr){cancelDraft();mode=m;preset=pr||null;document.querySelectorAll('#tools button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===m&&(b.dataset.preset||null)===preset));
   map.getCanvas().style.cursor=m==='select'?'':'crosshair';
   const tx={point:'Tocá el mapa donde va el punto.',zone:'Tocá las esquinas de la zona una por una. Al terminar, tocá “Terminar”.',line:'Tocá el camino punto por punto. Al terminar, tocá “Terminar”.',callout:'Tocá primero el lugar al que señala, después dónde va el cartel.'}[m];
   if(tx){$('hintTxt').textContent=tx;$('hintOk').style.display=(m==='zone'||m==='line')?'':'none';$('hint').classList.add('on')}else $('hint').classList.remove('on')}
@@ -377,8 +385,8 @@ map.on('click',e=>{
   if(mode==='zone'||mode==='line'){draft.push(p);drawDraft();$('hintOk').disabled=draft.length<(mode==='zone'?3:2);return}
   if(mode==='callout'){draft.push(p);if(draft.length===1){$('hintTxt').textContent='Ahora tocá dónde va el cartel.';drawDraft()}else{const it=newItem('callout',{coords:draft[0],label:draft[1],title:'Texto del llamador'});setMode('select');selectItem(it.id)}}});
 map.on('dblclick',e=>{if(mode==='zone'||mode==='line'){e.preventDefault();finishDraft()}});
-function finishDraft(){if(mode==='zone'&&draft.length>=3){const it=newItem('zone',{kind:'no',coords:[...draft]});setMode('select');selectItem(it.id)}
-  else if(mode==='line'&&draft.length>=2){const it=newItem('line',{kind:'acceso',coords:[...draft]});setMode('select');selectItem(it.id)}}
+function finishDraft(){if(mode==='zone'&&draft.length>=3){const it=newItem('zone',{kind:preset||'no',coords:[...draft]});setMode('select');selectItem(it.id)}
+  else if(mode==='line'&&draft.length>=2){const it=newItem('line',{kind:preset||'acceso',coords:[...draft]});setMode('select');selectItem(it.id)}}
 addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(e.key==='Escape')setMode('select');if(e.key==='Enter'&&(mode==='zone'||mode==='line'))finishDraft();
   if((e.key==='Delete'||e.key==='Backspace')&&sel){e.preventDefault();trashItem(sel)}
   if(e.key==='z'&&(e.metaKey||e.ctrlKey)&&draft.length){draft.pop();drawDraft()}});
@@ -407,6 +415,7 @@ function renderAll(){
       const k=KINDS[i.kind]||KINDS.info;let el;
       if(i.type==='photo'){el=mk(i.mm?`<b>${i.mm}</b>`:'','pin photo');el.style.position='relative';thumbURL(i).then(u=>{if(u)el.style.backgroundImage=`url(${u})`})}
       else{el=mk(esc(k.i),'pin');el.style.setProperty('--c',k.c)}
+      if(hasSpot(i)&&(i.spot||i.rank)){el.style.position='relative';const bd=document.createElement('span');bd.className='bdg';bd.textContent=[i.spot&&SPOT[i.spot]?.l,i.rank&&('★'+i.rank)].filter(Boolean).join(' ');el.appendChild(bd)}
       el.classList.toggle('sel',i.id===sel);el.classList.toggle('hid',!i.visible);el.title=i.title||TYPE_L[i.type];
       el.addEventListener('click',ev=>{ev.stopPropagation();selectItem(i.id)});
       const m=new maplibregl.Marker({element:el,draggable:i.id===sel}).setLngLat(i.coords).addTo(map);
@@ -448,7 +457,8 @@ function renderPane(){if(!P)return;const f={items:paneItems,detail:paneDetail,ev
 function itemIcon(i){if(i.type==='zone')return `<span class="ico sq" style="--c:${ZK[i.kind]?.c}">▱</span>`;if(i.type==='line')return `<span class="ico" style="--c:${LK[i.kind]?.c}">⋯</span>`;
   if(i.type==='callout')return `<span class="ico sq" style="--c:#00c0d8">T</span>`;if(i.type==='photo')return `<span class="ico sq" style="--c:#00c0d8">▣</span>`;const k=KINDS[i.kind]||KINDS.info;return `<span class="ico" style="--c:${k.c}">${esc(k.i)}</span>`}
 function itemSub(i){const k=i.type==='zone'?ZK[i.kind]?.l:i.type==='line'?LK[i.kind]?.l:i.type==='point'?KINDS[i.kind]?.l:i.type==='photo'?(i.mm?i.mm+' mm FF':'Foto'):'Llamador';
-  return `${k||''}${i.km!=null?' · km '+i.km.toFixed(2).replace('.',','):''}${i.visible?'':' · oculto'}`}
+  const sp=hasSpot(i)?[i.spot&&SPOT[i.spot]?.l,i.rank&&stars(i.rank)].filter(Boolean).join(' · '):'';
+  return `${k||''}${sp?' · '+sp:''}${i.km!=null?' · km '+i.km.toFixed(2).replace('.',','):''}${i.visible?'':' · oculto'}`}
 function paneItems(el){
   const L=live().filter(i=>i.stage===cur.id).sort((a,b)=>(a.km??0)-(b.km??0)),noLoc=live().filter(i=>!i.coords),far=live().filter(i=>i.coords&&!i.stage);
   const row=i=>`<div class="it${i.id===sel?' sel':''}" data-id="${i.id}">${itemIcon(i)}<div><div class="t">${esc(i.title||i.file||TYPE_L[i.type])}</div><div class="s">${esc(itemSub(i))}</div></div>
@@ -475,6 +485,8 @@ function paneDetail(el){
   el.innerHTML=`<div class="row"><h3>${esc(TYPE_L[i.type])}</h3><label class="row small" style="padding:0">Visible en el mapa público <input type="checkbox" class="tg" id="dVis" ${i.visible?'checked':''}></label></div>
    ${i.type==='photo'?`<img class="thumb" id="dImg" alt="">`:''}
    ${i.type==='point'?kindBtns(KINDS,i.kind):i.type==='zone'?kindBtns(ZK,i.kind):i.type==='line'?kindBtns(LK,i.kind):''}
+   ${hasSpot(i)?`<label class="f">Tipo de lugar</label><div class="kinds" id="dSpot">${Object.entries(SPOT).map(([k,v])=>`<button data-s="${k}" class="${i.spot===k?'on':''}">${esc(v.l)}</button>`).join('')}</div>
+   <label class="f">Ranking del punto</label><div class="stars" id="dRank">${[1,2,3,4,5].map(n=>`<button data-r="${n}" aria-label="${n} estrellas">${n<=(i.rank||0)?'★':'☆'}</button>`).join('')}</div>`:''}
    <label class="f" for="dTitle">${i.type==='callout'?'Texto del llamador':'Título'}</label><input type="text" id="dTitle" value="${esc(i.title)}" placeholder="${i.type==='callout'?'Ej.: Ingreso por tranquera':'Ej.: Curva derecha sobre la loma'}">
    <label class="f" for="dDesc">Descripción del lugar</label><textarea id="dDesc" placeholder="Qué hay, cómo se llega, qué cuidar…">${esc(i.desc)}</textarea>
    <div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap"><button class="btn" id="dDict">🎙 Dictar</button><button class="btn" id="dRec">● Grabar audio</button>${i.audio?'<audio id="dAud" controls style="height:36px;max-width:100%"></audio>':''}</div>
@@ -498,7 +510,9 @@ function paneDetail(el){
    <div class="mute small" style="margin-top:10px">Creado ${esc(new Date(i.createdAt).toLocaleString('es-AR'))} · último cambio ${esc(new Date(i.updatedAt).toLocaleString('es-AR'))}</div>`;
   if(i.type==='photo')thumbURL(i).then(u=>{if(u&&$('dImg'))$('dImg').src=u});
   if(i.audio)DB.get('blobs',i.id+'-a').then(b=>{if(b&&$('dAud'))$('dAud').src=URL.createObjectURL(b)});
-  el.querySelectorAll('.kinds button').forEach(b=>b.onclick=()=>{i.kind=b.dataset.k;touch(i);renderAll();renderPane()});
+  el.querySelectorAll('.kinds button[data-k]').forEach(b=>b.onclick=()=>{i.kind=b.dataset.k;touch(i);renderAll();renderPane()});
+  el.querySelectorAll('#dSpot button').forEach(b=>b.onclick=()=>{i.spot=i.spot===b.dataset.s?null:b.dataset.s;touch(i);renderAll();renderPane()});
+  el.querySelectorAll('#dRank button').forEach(b=>b.onclick=()=>{const n=+b.dataset.r;i.rank=i.rank===n?0:n;touch(i);renderAll();renderPane()});
   const bind=(id,key)=>$(id).addEventListener('input',e=>{i[key]=e.target.value;touch(i);if(key==='title')renderAllSoon()});
   bind('dTitle','title');bind('dDesc','desc');bind('dMsg','msg');
   $('dVis').onchange=e=>{i.visible=e.target.checked;touch(i);renderAll()};
