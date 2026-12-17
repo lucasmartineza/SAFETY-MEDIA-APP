@@ -1,0 +1,35 @@
+{
+ "app": "safety-media",
+ "schema": 1,
+ "event": {
+  "updatedAt": 0,
+  "arriveBefore": 120,
+  "travelFactor": 1.25,
+  "operator": "Personal",
+  "times": {},
+  "contacts": [
+   {
+    "role": "Jefe de seguridad",
+    "name": "",
+    "phone": ""
+   },
+   {
+    "role": "Jefe de prensa",
+    "name": "",
+    "phone": ""
+   },
+   {
+    "role": "Director de la prueba",
+    "name": "",
+    "phone": ""
+   },
+   {
+    "role": "Médico jefe",
+    "name": "",
+    "phone": ""
+   }
+  ]
+ },
+ "items": {},
+ "savedAt": "2026-12-17T17:30:08.964Z"
+}
