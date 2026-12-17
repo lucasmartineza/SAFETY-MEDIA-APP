@@ -30,6 +30,30 @@
    }
   ]
  },
- "items": {},
- "savedAt": "2026-12-17T17:30:08.964Z"
+ "items": {
+  "mxru6bj5fqwal": {
+   "id": "mxru6bj5fqwal",
+   "type": "callout",
+   "kind": "",
+   "title": "revisar piedras en e",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1797528697313,
+   "updatedAt": 1797528739676,
+   "coords": [
+    -64.627432,
+    -32.139227
+   ],
+   "label": [
+    -64.626485,
+    -32.139089
+   ],
+   "stage": "PE 2/5",
+   "km": 7.9,
+   "off": 16
+  }
+ },
+ "savedAt": "2026-12-17T17:32:20.588Z"
 }
