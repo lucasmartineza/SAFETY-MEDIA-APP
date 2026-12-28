@@ -526,7 +526,30 @@
    "stage": "PE 2/5",
    "km": 3.125,
    "off": 28
+  },
+  "my7we01r6yxbb": {
+   "id": "my7we01r6yxbb",
+   "type": "callout",
+   "kind": "",
+   "title": "danger con calavera",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1798499873727,
+   "updatedAt": 1798499884640,
+   "coords": [
+    -64.596696,
+    -32.151749
+   ],
+   "label": [
+    -64.596809,
+    -32.151826
+   ],
+   "stage": "PE 2/5",
+   "km": 3.15,
+   "off": 19
   }
  },
- "savedAt": "2026-12-28T23:17:52.485Z"
+ "savedAt": "2026-12-28T23:18:37.636Z"
 }
