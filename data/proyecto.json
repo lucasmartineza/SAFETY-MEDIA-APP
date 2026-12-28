@@ -123,9 +123,9 @@
    "desc": "",
    "msg": "",
    "visible": true,
-   "deleted": false,
+   "deleted": true,
    "createdAt": 1797528794397,
-   "updatedAt": 1797528867734,
+   "updatedAt": 1798496406756,
    "coords": [
     [
      -64.594525,
@@ -180,9 +180,9 @@
    "desc": "",
    "msg": "",
    "visible": true,
-   "deleted": false,
+   "deleted": true,
    "createdAt": 1797528806339,
-   "updatedAt": 1797528820780,
+   "updatedAt": 1798496410255,
    "coords": [
     -64.595763,
     -32.152351
@@ -199,9 +199,9 @@
    "desc": "",
    "msg": "",
    "visible": true,
-   "deleted": false,
+   "deleted": true,
    "createdAt": 1797528844011,
-   "updatedAt": 1797528844011,
+   "updatedAt": 1798496408458,
    "coords": [
     [
      -64.594441,
@@ -365,5 +365,5 @@
    }
   }
  },
- "savedAt": "2026-12-28T22:14:26.477Z"
+ "savedAt": "2026-12-28T22:20:44.285Z"
 }
