@@ -118,7 +118,9 @@ label.f{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
   #stageSel{max-width:none;flex:1}
   #syncTxt{display:none}
   #field{display:flex;position:absolute;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:3;flex-direction:column;gap:8px;padding:12px}
-  #hint{bottom:auto;top:calc(env(safe-area-inset-top) + 64px)}
+  #hint{bottom:auto;top:calc(env(safe-area-inset-top) + 64px);left:8px;right:8px;transform:none;max-width:none;flex-wrap:wrap}
+  #hint #hintTxt{flex:1 0 100%}
+  #hint .btn{flex:1}
   #side.sheet{display:flex;left:0;right:0;top:auto;bottom:0;width:auto;max-height:78vh;border-radius:18px 18px 0 0}
 }
 #side.sheet~#field{display:none!important}
@@ -127,6 +129,10 @@ label.f{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
 #field .big{min-height:58px;font-size:17px;font-weight:600;border-radius:16px}
 #field .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #field .grid .btn{min-height:52px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#field .draw{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:0 4px}
+#field .draw::-webkit-scrollbar{display:none}
+#field .draw button{flex:none;border:1px solid var(--line);background:rgba(255,255,255,.08);border-radius:999px;padding:8px 12px;font-size:13px;min-height:40px;white-space:nowrap}
+#field .draw button.on{background:var(--cyan);color:#032b27;border-color:var(--cyan);font-weight:600}
 #gpsInfo{font-size:12.5px;color:var(--mute);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 </style>
 
@@ -147,6 +153,7 @@ label.f{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
   <hr>
   <button data-a="photos" data-tip="Cargar fotos (se ubican por GPS)" aria-label="Cargar fotos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l2-3h4l2 3"/></svg></button>
   <button data-a="fit" data-tip="Ver tramo completo" aria-label="Ver tramo completo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button data-a="pdf" data-tip="Generar PDF (Media Safety Book)" aria-label="Generar PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 14h6M9 18h6"/></svg></button>
   <button data-a="3d" data-tip="Relieve 3D" aria-label="Relieve 3D"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 19l7-11 4 6 3-4 6 9z"/></svg></button>
 </nav>
 
@@ -166,6 +173,11 @@ label.f{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
 <section id="field" class="glass" aria-label="Modo campo">
   <div id="gpsInfo"><span id="gpsTxt">Buscando GPS…</span><span id="fieldCount"></span></div>
   <button class="btn pri big" id="fMark">Marcar punto aquí</button>
+  <div class="draw" role="toolbar" aria-label="Dibujar">
+    <button data-t="point">Punto</button><button data-t="zone">Zona</button><button data-t="zone" data-preset="park">Estacionam.</button>
+    <button data-t="line">Camino</button><button data-t="line" data-preset="alt">Alternativo</button><button data-t="callout">Llamador</button>
+    <button data-a="photos">Fotos galería</button><button data-a="pdf">PDF</button>
+  </div>
   <div class="grid">
     <button class="btn" id="fSignal"><b>Señal</b><span class="small mute">medir ahora</span></button>
     <button class="btn" id="fPhoto"><b>Foto</b><span class="small mute">cámara</span></button>
@@ -181,6 +193,131 @@ label.f{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
+<script>/* ===== Media Safety Book: generador de PDF (compartido por mapa público y panel editor) ===== */
+window.SMPDF=async function(A){
+  // A = {map, stages, routes, service, event:{arriveBefore,travelFactor,contacts,times}, items:[...], describe(it)->{tipo,c,i},
+  //      photo:async(it)=>dataURL|null, logo:dataURL, eventName, hideLayers:[], fileName}
+  const san=s=>String(s??'').replace(/★/g,'*').replace(/[→⟶]/g,'a').replace(/[^\u0000-\u00FF–—‘’“”•…€]/g,'').trim();
+  const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:99;background:rgba(4,20,19,.92);color:#fff;display:grid;place-items:center;font:600 16px Inter,system-ui,sans-serif;text-align:center;padding:20px';
+  ov.innerHTML='<div><div id="pdfMsg">Preparando el PDF…</div><div style="margin-top:10px;font-weight:400;font-size:13px;opacity:.75">No cierres esta pestaña.</div></div>';document.body.appendChild(ov);
+  const msg=t=>{const e=ov.querySelector('#pdfMsg');if(e)e.textContent=t};
+  const map=A.map,box=map.getContainer(),saved={c:map.getCenter(),z:map.getZoom(),b:map.getBearing(),p:map.getPitch(),t:map.getTerrain&&map.getTerrain(),css:box.getAttribute('style')||''};
+  const vis={};
+  try{
+    if(!window.jspdf){msg('Cargando el generador de PDF…');await new Promise((res,rej)=>{const s=document.createElement('script');s.src=A.jspdfURL||'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=res;s.onerror=()=>rej(new Error('No se pudo cargar el generador de PDF (¿sin internet?)'));document.head.appendChild(s)})}
+    const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});const W=210,H=297,M=12;
+    const TEAL=[14,143,132],DARK=[6,30,28],LIGHT=[223,247,243];
+    const hex=h=>{h=h.replace('#','');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
+    const logoSize=await new Promise(r=>{if(!A.logo)return r(null);const im=new Image();im.onload=()=>r({w:im.naturalWidth,h:im.naturalHeight});im.onerror=()=>r(null);im.src=A.logo});
+    const drawLogo=(x,y,h)=>{if(logoSize)doc.addImage(A.logo,'PNG',x,y,h*logoSize.w/logoSize.h,h)};
+    let page=1;const footer=()=>{doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120);doc.text(san(`Media Safety Book · ${A.eventName} · página ${page}`),W/2,H-6,{align:'center'})};
+    const newPage=()=>{footer();doc.addPage();page++};
+    const passes=id=>id==='SH'?['Shakedown']:id.replace('PE ','').split('/').map(n=>'PE '+n);
+    const toMin=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');return m?+m[1]*60+ +m[2]:null};
+    const hhmm=m=>String(Math.floor(((m%1440)+1440)%1440/60)).padStart(2,'0')+':'+String(((m%60)+60)%60).padStart(2,'0');
+    const travel=id=>{const r=A.routes.meta[id];return r?Math.ceil(r.min*(A.event.travelFactor||1.25)/5)*5:null};
+    const fmtD=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'');
+    const km=v=>(+v).toFixed(2).replace('.',',');
+    const items=A.items.filter(i=>!i.deleted);const NUM=new Map();
+
+    /* ---------- portada ---------- */
+    doc.setFillColor(...DARK);doc.rect(0,0,W,92,'F');doc.setFillColor(...TEAL);doc.rect(0,92,W,3,'F');
+    drawLogo(M,14,26);
+    doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(30);doc.text('Media Safety Book',M,62);
+    doc.setFont('helvetica','normal');doc.setFontSize(13);doc.text(san(A.eventName+' · seguridad de fotógrafos y prensa'),M,72);
+    doc.setFontSize(9);doc.setTextColor(170,220,212);doc.text(san('Generado el '+new Date().toLocaleString('es-AR')),M,82);
+    let y=108;doc.setTextColor(20);
+    const h2=t=>{doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(...TEAL);doc.text(san(t),M,y);y+=7;doc.setTextColor(20);doc.setFont('helvetica','normal');doc.setFontSize(10)};
+    h2('Normas generales');
+    [`Estar en el tramo ${Math.round((A.event.arriveBefore||120)/60*10)/10} h antes de la largada del primer auto (estacionar, ubicar equipos y cámaras).`.replace('.0 h',' h'),
+     `Parque de asistencia: ${A.service.name}.`,'Respetar siempre las zonas prohibidas y las indicaciones de los comisarios.','Las rutas desde la asistencia son orientativas: verificarlas con el itinerario de enlaces y los cierres de tramo.']
+      .forEach(t=>{const L=doc.splitTextToSize(san('• '+t),W-2*M);doc.text(L,M,y);y+=L.length*4.6});
+    y+=4;h2('Contactos de la prueba');
+    (A.event.contacts||[]).forEach(c=>{if(!c.role&&!c.name&&!c.phone)return;doc.setFont('helvetica','bold');doc.text(san(c.role||''),M,y);doc.setFont('helvetica','normal');doc.text(san([c.name,c.phone&&('+'+String(c.phone).replace(/\D/g,''))].filter(Boolean).join(' · ')||'a confirmar'),M+55,y);y+=5.5});
+    doc.setFont('helvetica','bold');doc.text('Emergencias',M,y);doc.setFont('helvetica','normal');doc.text('Policía 911 · Ambulancia 107',M+55,y);y+=9;
+    h2('Referencias del mapa');
+    const leg=[['#2fd26b','Zona habilitada para prensa'],['#ff3b30','Zona prohibida'],['#ffcc00','Zona de precaución'],['#4fd1c1','Zona de estacionamiento'],['#9fe5dc','Acceso por camino alternativo'],['#2fd26b','Camino de ingreso'],['#ff3b30','Peligro / rescate'],['#ffffff','Punto de foto recomendado']];
+    leg.forEach((l,ix)=>{const cx=M+(ix%2)*93,cy=y+Math.floor(ix/2)*6.5;doc.setFillColor(...hex(l[0]));doc.setDrawColor(90);doc.roundedRect(cx,cy-3.4,5,4,0.8,0.8,'FD');doc.text(san(l[1]),cx+7,cy)});
+    y+=Math.ceil(leg.length/2)*6.5+5;h2('Tramos');
+    A.stages.forEach(s=>{const r=A.routes.meta[s.id],n=items.filter(i=>i.stage===s.id).length;
+      doc.setFont('helvetica','bold');doc.text(san(s.id),M,y);doc.setFont('helvetica','normal');doc.text(san(s.name),M+20,y);
+      doc.text(san(`${km(s.len)} km · ${r?String(r.km).replace('.',',')+' km desde asistencia':''} · ${n} elemento${n===1?'':'s'}`),W-M,y,{align:'right'});y+=5.5});
+
+    /* ---------- preparar el mapa para las capturas ---------- */
+    (A.hideLayers||[]).forEach(l=>{if(map.getLayer(l)){vis[l]=map.getLayoutProperty(l,'visibility')||'visible';map.setLayoutProperty(l,'visibility','none')}});
+    if(saved.t)map.setTerrain(null);
+    box.style.cssText='position:fixed;left:0;top:0;width:1400px;height:900px;z-index:0';map.resize();
+    const idle=()=>new Promise(r=>{let done=false;const fin=()=>{if(!done){done=true;r()}};map.once('idle',fin);setTimeout(fin,12000)});
+    const snap=()=>new Promise(r=>{map.once('render',()=>{try{r(map.getCanvas().toDataURL('image/jpeg',0.88))}catch(e){r(null)}});map.triggerRepaint()});
+
+    for(let si=0;si<A.stages.length;si++){
+      const s=A.stages[si],L=items.filter(i=>i.stage===s.id);msg(`Armando ${s.id} (${si+1} de ${A.stages.length})…`);
+      let bb=[180,90,-180,-90];const add=([x,y])=>{bb=[Math.min(bb[0],x),Math.min(bb[1],y),Math.max(bb[2],x),Math.max(bb[3],y)]};
+      s.line.forEach(add);L.forEach(i=>{if(i.coords){(i.type==='zone'||i.type==='line'?i.coords:[i.coords]).forEach(add)}});
+      map.jumpTo({bearing:0,pitch:0});map.fitBounds([[bb[0],bb[1]],[bb[2],bb[3]]],{padding:70,animate:false});
+      if(A.beforeSnap)A.beforeSnap(s);await idle();const img=await snap();
+      // íconos encima (los marcadores no forman parte de la imagen del mapa)
+      let comp=null;if(img){const gl=map.getCanvas(),cv=document.createElement('canvas');cv.width=gl.width;cv.height=gl.height;const g=cv.getContext('2d');
+        const bm=await new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.src=img});g.drawImage(bm,0,0);const k=gl.width/box.clientWidth;
+        const dot=(p,fill,txt,txtc,size)=>{const q=map.project(p);g.beginPath();g.arc(q.x*k,q.y*k,size*k,0,Math.PI*2);g.fillStyle=fill;g.fill();g.lineWidth=2.5*k;g.strokeStyle='#ffffff';g.stroke();
+          if(txt){g.fillStyle=txtc;g.font=`bold ${Math.round(size*1.1*k)}px Helvetica,Arial`;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,q.x*k,q.y*k+0.5)}};
+        L.filter(i=>(i.type==='point'||i.type==='photo')&&i.coords).sort((a,b)=>(a.km??0)-(b.km??0)).forEach((i,ix)=>{const d=A.describe(i);NUM.set(i.id,ix+1);dot(i.coords,d.c==='#ffffff'?'#0e8f84':d.c,String(ix+1),'#ffffff',11)});
+        L.filter(i=>i.type==='callout').forEach(i=>{const a=map.project(i.coords),b=map.project(i.label);g.strokeStyle='#fff';g.lineWidth=2*k;g.beginPath();g.moveTo(a.x*k,a.y*k);g.lineTo(b.x*k,b.y*k);g.stroke();
+          g.font=`bold ${Math.round(13*k)}px Helvetica,Arial`;const t=san(i.title||''),w=g.measureText(t).width+12*k;g.fillStyle='rgba(6,30,28,.92)';g.fillRect(b.x*k-w/2,b.y*k-11*k,w,22*k);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(t,b.x*k,b.y*k)});
+        dot(s.start,'#ffffff','L','#111111',10);dot(s.finish,'#111111','F','#ffffff',10);
+        comp=cv.toDataURL('image/jpeg',0.86)}
+      newPage();
+      doc.setFillColor(...DARK);doc.rect(0,0,W,22,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(san(s.id),M,14);
+      doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text(san(s.name),M+(doc.getTextWidth(san(s.id))*15/11)+4,14);drawLogo(W-M-30,5,12);
+      y=27;if(comp){const iw=W-2*M,ih=iw*900/1400;doc.addImage(comp,'JPEG',M,y,iw,ih);y+=ih+5}else{doc.setTextColor(150);doc.text('No se pudo capturar el mapa.',M,y+6);y+=12}
+      // resumen
+      const r=A.routes.meta[s.id],tv=travel(s.id);doc.setTextColor(20);doc.setFontSize(10);
+      const cnt=f=>L.filter(f).length;
+      const line1=`${km(s.len)} km de tramo · ${r?String(r.km).replace('.',',')+' km desde la asistencia':''}${tv?' · viaje estimado '+fmtD(tv):''}`;
+      const line2=`${cnt(i=>i.type==='photo'||(i.type==='point'&&i.kind==='foto'))} puntos de foto · ${cnt(i=>i.type==='zone'&&i.kind==='ok')} zonas habilitadas · ${cnt(i=>i.type==='zone'&&i.kind==='no')} prohibidas · ${cnt(i=>i.type==='zone'&&i.kind==='park')} estacionamientos · ${cnt(i=>i.type==='line'&&i.kind==='alt')} accesos alternativos`;
+      doc.setFont('helvetica','bold');doc.text(san(line1),M,y);y+=5;doc.setFont('helvetica','normal');doc.text(doc.splitTextToSize(san(line2),W-2*M),M,y);y+=6;
+      passes(s.id).forEach(p=>{const m=toMin((A.event.times||{})[p]);
+        doc.setFillColor(...LIGHT);doc.roundedRect(M,y-4,W-2*M,7,1.5,1.5,'F');doc.setFont('helvetica','bold');doc.text(san(p),M+2,y+0.8);doc.setFont('helvetica','normal');
+        doc.text(san(m!=null&&tv!=null?`Largada ${hhmm(m)} · estar en el tramo ${hhmm(m-(A.event.arriveBefore||120))} · salir de la asistencia ${hhmm(m-(A.event.arriveBefore||120)-tv)}`:'Horario de largada a confirmar'),M+26,y+0.8);y+=9});
+      // elementos
+      const rows=L.slice().sort((a,b)=>(a.km??0)-(b.km??0));
+      if(rows.length){y+=2;doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(...TEAL);doc.text('Detalle',M,y);y+=6;doc.setTextColor(20);doc.setFontSize(9.5)}
+      for(const i of rows){
+        const d=A.describe(i),ext=[];
+        if(i.spot)ext.push(d.spot||'');if(i.rank)ext.push('Ranking '+i.rank+'/5');
+        if(i.mm)ext.push(`${i.mm} mm full frame (APS-C ${Math.round(i.mm/1.5)}/${Math.round(i.mm/1.6)} mm) · ${d.lens||''}`);
+        if(i.signal)ext.push('Señal '+(i.signal.operator||'')+': '+(i.signal.ok===false?'sin señal':(i.signal.mbps<1||i.signal.ms>900?'mala':i.signal.mbps<5?'regular':'buena')+' ('+String(i.signal.mbps).replace('.',',')+' Mbps)'));
+        if(i.access&&i.access.txt)ext.push('Acceso: '+i.access.txt);
+        const title=(NUM.get(i.id)?NUM.get(i.id)+'. ':'')+(i.title||d.tipo),body=[i.desc,i.msg&&('Atención: '+i.msg),ext.filter(Boolean).join(' · ')].filter(Boolean).join('\n');
+        const TL=doc.splitTextToSize(san(title),W-2*M-30),BL=doc.splitTextToSize(san([i.title?d.tipo:'',body].filter(Boolean).join('\n')),W-2*M-30);const need=(TL.length+Math.max(BL.length,0))*4.3+4;
+        if(y+need>H-14){newPage();y=16}
+        doc.setFillColor(...hex(d.c==='#ffffff'?'#0e8f84':d.c));doc.circle(M+2,y-1.3,1.8,'F');
+        doc.setFont('helvetica','bold');doc.text(san(i.km!=null?'km '+km(i.km):''),M+6,y);doc.text(TL,M+28,y);y+=TL.length*4.3;
+        doc.setFont('helvetica','normal');doc.setTextColor(70);if(BL.length)doc.text(BL,M+28,y);doc.setTextColor(20);y+=BL.length*4.3+3}
+      // fotos
+      const ph=rows.filter(i=>i.type==='photo');
+      if(ph.length){if(y+80>H-14){newPage();y=16}y+=2;doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(...TEAL);doc.text('Fotos de referencia',M,y);y+=4;doc.setTextColor(20);doc.setFontSize(9);
+        const cw=(W-2*M-6)/2;let col=0;
+        for(const i of ph){msg(`Agregando fotos de ${s.id}…`);const u=await A.photo(i);if(!u)continue;
+          const dim=await new Promise(r=>{const im=new Image();im.onload=()=>r({w:im.naturalWidth,h:im.naturalHeight});im.onerror=()=>r(null);im.src=u});if(!dim)continue;
+          const ih=cw*dim.h/dim.w;if(y+ih+10>H-14){newPage();y=16;col=0}
+          const x=M+col*(cw+6);doc.addImage(u,'JPEG',x,y,cw,ih);const d=A.describe(i);
+          doc.text(doc.splitTextToSize(san(`${NUM.get(i.id)?NUM.get(i.id)+'. ':''}${i.km!=null?'km '+km(i.km)+' · ':''}${i.mm?i.mm+' mm FF · '+(d.lens||''):''}${i.spot?' · '+d.spot:''}${i.rank?' · '+i.rank+'/5':''}`),cw),x,y+ih+4);
+          if(col===1){y+=ih+11;col=0}else col=1}
+        if(col===1)y+=0}
+    }
+    footer();msg('Guardando el PDF…');
+    const name=(A.fileName||'Media-Safety-Book')+'.pdf';
+    const blob=doc.output('blob');const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    return true;
+  }catch(e){alertBox('No se pudo generar el PDF: '+e.message);return false}
+  finally{
+    box.setAttribute('style',saved.css);map.resize();Object.entries(vis).forEach(([l,v])=>map.getLayer(l)&&map.setLayoutProperty(l,'visibility',v));
+    if(saved.t)map.setTerrain(saved.t);map.jumpTo({center:saved.c,zoom:saved.z,bearing:saved.b,pitch:saved.p});ov.remove();if(A.afterAll)A.afterAll()}
+  function alertBox(t){const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:100;background:#3a0d0b;color:#fff;border:1px solid #ff3b30;border-radius:12px;padding:12px 16px;font:14px Inter,system-ui;max-width:90vw';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),8000)}
+};
+</script>
 <script>
 {
 /* =====================================================================
@@ -368,8 +505,8 @@ function fitStage(){if(!mapReady)return;map.setPaintProperty('st','line-color',[
    ===================================================================== */
 let mode='select',draft=[],sel=null,vxMarkers=[];
 let preset=null;
-document.querySelectorAll('#tools button[data-t]').forEach(b=>b.onclick=()=>{setMode(b.dataset.t,b.dataset.preset||null);b.classList.add('on')});
-function setMode(m,pr){cancelDraft();mode=m;preset=pr||null;document.querySelectorAll('#tools button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===m&&(b.dataset.preset||null)===preset));
+document.querySelectorAll('button[data-t]').forEach(b=>b.onclick=()=>{setMode(b.dataset.t,b.dataset.preset||null);b.classList.add('on')});
+function setMode(m,pr){cancelDraft();mode=m;preset=pr||null;document.querySelectorAll('button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===m&&(b.dataset.preset||null)===preset));
   map.getCanvas().style.cursor=m==='select'?'':'crosshair';
   const tx={point:'Tocá el mapa donde va el punto.',zone:'Tocá las esquinas de la zona una por una. Al terminar, tocá “Terminar”.',line:'Tocá el camino punto por punto. Al terminar, tocá “Terminar”.',callout:'Tocá primero el lugar al que señala, después dónde va el cartel.'}[m];
   if(tx){$('hintTxt').textContent=tx;$('hintOk').style.display=(m==='zone'||m==='line')?'':'none';$('hint').classList.add('on')}else $('hint').classList.remove('on')}
@@ -565,7 +702,8 @@ async function storeBlob(id,blob,path){await DB.put('blobs',id,blob);await DB.pu
 /* =====================================================================
    FOTOS: ubicación por GPS, mm equivalentes, dirección
    ===================================================================== */
-document.querySelector('#tools [data-a="photos"]').onclick=()=>$('fileIn').click();
+document.querySelectorAll('[data-a="photos"]').forEach(b=>b.onclick=()=>$('fileIn').click());
+document.querySelectorAll('[data-a="pdf"]').forEach(b=>b.onclick=askPDF);
 document.querySelector('#tools [data-a="fit"]').onclick=fitStage;
 document.querySelector('#tools [data-a="3d"]').onclick=e=>{const on=!map.getTerrain();map.setTerrain(on?{source:'dem3d',exaggeration:1.6}:null);map.easeTo({pitch:on?60:0,duration:800});e.currentTarget.classList.toggle('on',on)};
 $('fileIn').onchange=e=>{addPhotos([...e.target.files]);e.target.value=''};
@@ -656,6 +794,25 @@ function paneSave(el){
 async function downloadBackup(){const blob=new Blob([JSON.stringify({...P,dirty:undefined,backupAt:new Date().toISOString()},null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='respaldo-safety-media-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();
   lastBackup=now();await DB.put('kv','lastBackup',lastBackup);renderPane();toast('Respaldo descargado ✓')}
+/* PDF del Media Safety Book */
+function askPDF(){$('modalBox').innerHTML=`<h3 style="margin-bottom:8px">Generar PDF</h3><div class="mute" style="margin-bottom:12px">Arma el Media Safety Book con portada, contactos, referencias y una sección por tramo con mapa, detalle y fotos.</div>
+  <div style="display:grid;gap:8px"><button class="btn pri" id="pdfPub">Solo lo visible en el mapa público</button><button class="btn" id="pdfAll">Todo, incluido lo oculto</button><button class="btn" id="pdfNo">Cancelar</button></div>`;
+  $('modal').classList.add('on');$('pdfNo').onclick=()=>$('modal').classList.remove('on');
+  $('pdfPub').onclick=()=>{$('modal').classList.remove('on');makePDF(false)};$('pdfAll').onclick=()=>{$('modal').classList.remove('on');makePDF(true)}}
+async function photoData(i){let b=null;try{b=await DB.get('blobs',i.id)}catch(e){}
+  if(!b&&i.path&&CFG.token){try{const r=await fetch(GH.base()+i.path+'?ref='+CFG.branch,{headers:GH.h({'Accept':'application/vnd.github.raw+json'})});if(r.ok)b=await r.blob()}catch(e){}}
+  if(!b&&i.path&&location.protocol.startsWith('http')){try{const r=await fetch(i.path);if(r.ok)b=await r.blob()}catch(e){}}
+  if(!b)return null;const u=URL.createObjectURL(b);try{const im=await new Promise((res,rej)=>{const x=new Image();x.onload=()=>res(x);x.onerror=rej;x.src=u});
+    const k=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.82)}catch(e){return null}finally{URL.revokeObjectURL(u)}}
+async function makePDF(all){if(!mapReady){toast('Esperá a que cargue el mapa');return}
+  const items=live().filter(i=>all||i.visible);
+  await window.SMPDF({map,stages:STAGES,routes:ROUTES,service:SERVICE,event:P.event,items,eventName:'Rally de Córdoba 2027',logo:document.querySelector('#brand img')?.src,
+    fileName:'Media-Safety-Book-Rally-de-Cordoba-2027'+(all?'-completo':''),hideLayers:['draftF','draftL'],jspdfURL:window.JSPDF_URL,
+    describe:i=>{const d=i.type==='zone'?ZK[i.kind]:i.type==='line'?LK[i.kind]:i.type==='point'?KINDS[i.kind]:i.type==='photo'?{l:'Foto de referencia',c:'#ffffff'}:{l:'Llamador',c:'#9fe5dc'};
+      return {tipo:(d&&d.l||TYPE_L[i.type])+(i.visible?'':' (oculto)'),c:(d&&d.c)||'#ffffff',spot:SPOT[i.spot]?.l,lens:lensFor(i.mm)}},
+    photo:photoData,
+    beforeSnap:s=>map.setPaintProperty('st','line-color',['case',['==',['get','id'],s.id],'#7fe8da','#ffffff']),
+    afterAll:()=>{fitStage();renderAll()}})}
 function showModal(t,html){$('modalBox').innerHTML=`<h3 style="margin-bottom:8px">${esc(t)}</h3><div>${html}</div><div style="text-align:right;margin-top:14px"><button class="btn pri" id="mOk">Entendido</button></div>`;$('modal').classList.add('on');$('mOk').onclick=()=>$('modal').classList.remove('on')}
 
 /* =====================================================================
