@@ -235,14 +235,14 @@
   "my7u1pt5ib53y": {
    "id": "my7u1pt5ib53y",
    "type": "zone",
-   "kind": "ok",
+   "kind": "park",
    "title": "",
    "desc": "",
    "msg": "",
    "visible": true,
    "deleted": false,
    "createdAt": 1798495941353,
-   "updatedAt": 1798495965508,
+   "updatedAt": 1798496002174,
    "coords": [
     [
      -64.345599,
@@ -271,5 +271,5 @@
    "audio": "data/audios/my7u1pt5ib53y.webm"
   }
  },
- "savedAt": "2026-12-28T22:12:58.741Z"
+ "savedAt": "2026-12-28T22:13:41.250Z"
 }
