@@ -991,7 +991,27 @@
    "stage": "PE 2/5",
    "km": 3.375,
    "off": 12
+  },
+  "my82xspb5bdbw": {
+   "id": "my82xspb5bdbw",
+   "type": "photo",
+   "kind": "foto",
+   "title": "",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1798510875027,
+   "updatedAt": 1798510875027,
+   "srcKey": "0Y2A9169.jpg|4135646|1789134932000",
+   "file": "0Y2A9169.jpg",
+   "path": "data/fotos/my82xspb5bdbw.jpg",
+   "coords": null,
+   "mm": null,
+   "dir": null,
+   "takenAt": "2026-09-11T13:55:32.000Z",
+   "camera": "Canon Canon EOS R6"
   }
  },
- "savedAt": "2026-12-29T01:59:50.766Z"
+ "savedAt": "2026-12-29T02:21:19.506Z"
 }
