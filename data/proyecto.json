@@ -944,7 +944,27 @@
    "stage": "PE 2/5",
    "km": 3.075,
    "off": 35
+  },
+  "my80pw23efm8c": {
+   "id": "my80pw23efm8c",
+   "type": "photo",
+   "kind": "foto",
+   "title": "",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1798507146900,
+   "updatedAt": 1798507146900,
+   "srcKey": "@lucasmartineza_-5674.jpg|13977479|1792951421000",
+   "file": "@lucasmartineza_-5674.jpg",
+   "path": "data/fotos/my80pw23efm8c.jpg",
+   "coords": null,
+   "mm": null,
+   "dir": null,
+   "takenAt": "2026-10-25T18:03:41.000Z",
+   "camera": "Canon Canon EOS R6"
   }
  },
- "savedAt": "2026-12-29T00:48:55.609Z"
+ "savedAt": "2026-12-29T01:19:11.432Z"
 }
