@@ -125,6 +125,7 @@ input[type=range]{width:100%;accent-color:var(--cyan)}
     <div class="row"><label for="tRoads">Caminos y rutas</label><input id="tRoads" class="tg" type="checkbox" checked></div>
     <div class="row"><label for="tPlaces">Nombres de lugares</label><input id="tPlaces" class="tg" type="checkbox" checked></div>
     <div class="row"><label for="tRoute">Ruta desde la asistencia</label><input id="tRoute" class="tg" type="checkbox" checked></div>
+    <div class="row"><label for="tMz">Media Zones</label><input id="tMz" class="tg" type="checkbox" checked></div>
     <div class="row"><label for="tZones">Zonas e indicaciones</label><input id="tZones" class="tg" type="checkbox" checked></div>
     <div class="row"><label for="tPhotos">Fotos de referencia</label><input id="tPhotos" class="tg" type="checkbox" checked></div>
     <div class="row"><label for="tAccess">Caminos de acceso</label><input id="tAccess" class="tg" type="checkbox" checked></div>
@@ -206,6 +207,28 @@ input[type=range]{width:100%;accent-color:var(--cyan)}
 #sheet .opt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 8px;font-size:13.5px}
 </style>
 <button id="cbtn" class="glass" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg><span>Responsables<br>y WhatsApp</span></button>
+<style>
+.mzpin{display:flex;align-items:center;gap:4px;background:#0e8f84;color:#fff;border:2px solid #fff;border-radius:4px 10px 10px 4px;padding:3px 8px 3px 4px;font:700 12px Inter;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.5);white-space:nowrap}
+.mzl{display:flex;flex-wrap:wrap;gap:6px}.mzl button{display:flex;align-items:center;gap:5px;border:1px solid #7fe8da;background:rgba(14,143,132,.35);color:#fff;border-radius:8px;padding:6px 9px;font:600 12.5px Inter;cursor:pointer;min-height:36px}
+#plan{position:fixed;inset:0;z-index:6;display:none;place-items:center;background:rgba(0,0,0,.45);padding:14px}#plan.on{display:grid}
+#plan .box{width:min(460px,100%);max-height:92vh;overflow:auto;padding:18px}
+#plan h2{font-size:20px;margin-bottom:4px}#plan .x{float:right;background:none;border:0;font-size:26px;line-height:1;cursor:pointer;min-width:44px;min-height:44px;margin:-10px -10px 0 0;color:inherit}
+#plan label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
+#plan select{width:100%;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:16px;color-scheme:dark;color:var(--ink)}
+#plan .go{width:100%;margin-top:14px;min-height:48px;border-radius:12px;border:0;background:var(--cyan);color:#032b27;font-weight:700;font-size:15px;cursor:pointer}
+#planOut{margin-top:14px}
+.pv{border-radius:12px;padding:12px;margin-top:8px;font-size:13.5px;line-height:1.45}.pv b{font-size:15px}
+.pv.ok{background:rgba(47,210,107,.14);border:1px solid rgba(47,210,107,.5)}.pv.bad{background:rgba(255,59,48,.14);border:1px solid rgba(255,59,48,.55)}.pv.warn{background:rgba(255,204,0,.12);border:1px solid rgba(255,204,0,.5)}.pv.info{background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}.pgrid div{background:rgba(255,255,255,.06);border-radius:10px;padding:8px}.pgrid b{display:block;font:600 18px 'Space Grotesk',Inter}.pgrid span{font-size:11.5px;color:var(--mute)}
+</style>
+<div id="plan" role="dialog" aria-modal="true" aria-labelledby="plT"><div class="box glass">
+  <button class="x" id="plX" aria-label="Cerrar">×</button>
+  <h2 id="plT">Traslado</h2><div class="sub" style="color:var(--mute);font-size:13px">Ruta por camino respetando el sentido de carrera: nunca a contramano por un tramo.</div>
+  <label for="plFrom">Desde</label><select id="plFrom"></select>
+  <label for="plTo">Hasta</label><select id="plTo"></select>
+  <button class="go" id="plGo">Calcular traslado</button>
+  <div id="planOut"></div>
+</div></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
   <div class="box glass">
     <button class="x" id="shX" aria-label="Cerrar">×</button>
@@ -313,6 +336,7 @@ window.SMPDF=async function(A){
         if(i.mm)ext.push(`${i.mm} mm full frame (APS-C ${Math.round(i.mm/1.5)}/${Math.round(i.mm/1.6)} mm) · ${d.lens||''}`);
         if(i.signal)ext.push('Señal '+(i.signal.operator||'')+': '+(i.signal.ok===false?'sin señal':(i.signal.mbps<1||i.signal.ms>900?'mala':i.signal.mbps<5?'regular':'buena')+' ('+String(i.signal.mbps).replace('.',',')+' Mbps)'));
         if(i.access&&i.access.txt)ext.push('Acceso: '+i.access.txt);
+        if(i.type==='media'){const L2={access:'Acceso',parking:'Estacionamiento',marshal:'Encargado',evac:'Evacuación',capacity:'Capacidad',notes:'Observaciones'};Object.entries(L2).forEach(([k,l])=>{if(i.mz&&i.mz[k])ext.push(l+': '+i.mz[k])});ext.push('Radio '+(i.radius||300)+' m')}
         const title=(NUM.get(i.id)?NUM.get(i.id)+'. ':'')+(i.title||d.tipo),body=[i.desc,i.msg&&('Atención: '+i.msg),ext.filter(Boolean).join(' · ')].filter(Boolean).join('\n');
         const TL=doc.splitTextToSize(san(title),W-2*M-30),BL=doc.splitTextToSize(san([i.title?d.tipo:'',body].filter(Boolean).join('\n')),W-2*M-30);const need=(TL.length+Math.max(BL.length,0))*4.3+4;
         if(y+need>H-14){newPage();y=16}
@@ -541,7 +565,11 @@ function init(){
     pn.mk=mk;mk.getPopup().on('open',()=>{const n=mk.getPopup().getElement();if(n&&pn.light)n.querySelector('.lightinfo').textContent=pn.light});pinMarkers.push(mk)});
   sunMarker=new maplibregl.Marker({element:el('<svg viewBox="-20 -60 40 70" width="40" height="70"><line x1="0" y1="0" x2="0" y2="-44" stroke="#ffcc33" stroke-width="3" stroke-dasharray="4 3"/><circle cx="0" cy="-50" r="8" fill="#ffcc33"/><circle cx="0" cy="0" r="3" fill="#fff"/></svg>','sunmk'),rotationAlignment:'map',anchor:'bottom'});
   hoverDot=new maplibregl.Marker({element:el('','hdot')});
-  ['dzones','dlines','dleaders'].forEach(n=>map.addSource(n,{type:'geojson',data:E0}));
+  ['dzones','dlines','dleaders','dmz','plan'].forEach(n=>map.addSource(n,{type:'geojson',data:E0}));
+  map.addLayer({id:'dmzfill',type:'fill',source:'dmz',paint:{'fill-color':'#1fb5a5','fill-opacity':0.13}},'scase');
+  map.addLayer({id:'dmzline',type:'line',source:'dmz',paint:{'line-color':'#7fe8da','line-width':2,'line-dasharray':[2,1.5]}},'scase');
+  map.addLayer({id:'plancase',type:'line',source:'plan',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#000','line-width':8,'line-opacity':0.55}});
+  map.addLayer({id:'planline',type:'line',source:'plan',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':['get','c'],'line-width':4.5}});
   map.addLayer({id:'dzfill',type:'fill',source:'dzones',paint:{'fill-color':['get','c'],'fill-opacity':0.38}},'scase');
   map.addLayer({id:'dzline',type:'line',source:'dzones',paint:{'line-color':['get','c'],'line-width':1.8}},'scase');
   map.addLayer({id:'dlcase',type:'line',source:'dlines',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#000','line-width':7,'line-opacity':0.5}},'scase');
@@ -648,13 +676,15 @@ function drawSummary(){
     <div class="kpi"><b>${rec}</b><span>punto${rec===1?'':'s'} de foto recomendado${rec===1?'':'s'}</span></div>
     <div class="kpi"><b>${r?String(r.km).replace('.',','):'—'} km</b><span>asistencia → largada</span></div>
     <div class="kpi"><b>${tv?fmtDur(tv):'—'}</b><span>de viaje estimado</span></div></div>
-   <div class="note" style="margin:0">${ok} zona${ok===1?'':'s'} habilitada${ok===1?'':'s'} · ${no} prohibida${no===1?'':'s'} · ${park} estacionamiento${park===1?'':'s'} · ${alt} acceso${alt===1?'':'s'} alternativo${alt===1?'':'s'}${top?' · '+top+' punto'+(top===1?'':'s')+' de 4★ o más':''} · llegar ${EVENT.arriveBefore/60} h antes de la largada</div>`+
+   ${(()=>{const mz=D.filter(i=>i.type==='media').sort((a,b)=>(a.km??0)-(b.km??0));return mz.length?`<div><div style="font-size:12.5px;color:var(--mute);margin-bottom:6px">Media Zones del tramo</div><div class="mzl">${mz.map(z=>`<button data-mz="${escH(z.id)}">${FLAGH}${escH(z.title||'MZ')}${z.km!=null?' · km '+(+z.km).toFixed(1).replace('.',','):''}</button>`).join('')}</div></div>`:''})()}
+   <div class="note" style="margin:0">${D.filter(i=>i.type==='media').length} media zone${D.filter(i=>i.type==='media').length===1?'':'s'} · ${ok} zona${ok===1?'':'s'} habilitada${ok===1?'':'s'} · ${no} prohibida${no===1?'':'s'} · ${park} estacionamiento${park===1?'':'s'} · ${alt} acceso${alt===1?'':'s'} alternativo${alt===1?'':'s'}${top?' · '+top+' punto'+(top===1?'':'s')+' de 4★ o más':''} · llegar ${EVENT.arriveBefore/60} h antes de la largada</div>`+
    passesOf(cur.id).map(p=>{const k='t-'+p,t=TIMES[p]||(DATA&&DATA.event&&DATA.event.times&&DATA.event.times[p])||'',m=toMin(t);
      let out='<span>Cargá la hora de largada del primer auto</span>';
      if(m!=null&&tv!=null){const dep=m-EVENT.arriveBefore-tv,arr=m-EVENT.arriveBefore;
        out=`Salir de asistencia<b>${hhmm((dep+1440)%1440)}</b>en el tramo ${hhmm((arr+1440)%1440)}`}
      return `<div class="pass"><label for="${k}">${p}</label><input id="${k}" data-p="${p}" type="time" value="${t}" aria-label="Largada primer auto ${p}"><div class="out">${out}</div></div>`}).join('');
 }
+$('sum').addEventListener('click',e=>{const b=e.target.closest('[data-mz]');if(b)openMZ(b.dataset.mz)});
 $('sum').addEventListener('change',e=>{const i=e.target.closest('input[data-p]');if(!i)return;TIMES[i.dataset.p]=i.value;try{localStorage.setItem('sma-times',JSON.stringify(TIMES))}catch(_){}drawSummary();drawMarks()});
 function drawRoute(){
   if(!map.getSource('route')||!cur)return;const g=ROUTES.geom[cur.id];
@@ -698,6 +728,7 @@ async function loadData(){
   const E=DATA.event||{};if(E.arriveBefore!=null)EVENT.arriveBefore=E.arriveBefore;if(E.travelFactor)EVENT.travelFactor=E.travelFactor;
   if(Array.isArray(E.contacts)&&E.contacts.length)EVENT.contacts=E.contacts;
   if(E.group)EVENT.group=E.group;
+  EVENT.passDuration=E.passDuration||90;
   drawData();drawSummary()}
 function lensFor(mm){if(!mm)return '';if(mm<=20)return 'ultra gran angular 14–24 mm';if(mm<=35)return 'gran angular 16–35 mm';if(mm<=70)return 'normal 24–70 mm';if(mm<=200)return 'tele 70–200 mm';if(mm<=400)return 'tele 100–400 mm';return 'súper tele 200–600 mm o más'}
 function sigTxt(g){if(!g)return '';if(g.ok===false)return 'Sin señal';const l=g.mbps<1||g.ms>900?'Mala':g.mbps<5?'Regular':'Buena';return l+' · '+String(g.mbps).replace('.',',')+' Mbps'}
@@ -727,13 +758,84 @@ function popupHTML(it){
     if(it.access&&it.access.txt)f.push('Acceso: '+escH(it.access.txt));
     if(f.length)h+=`<div style="margin-top:6px;color:#c9d0d6;font-size:12.5px">${f.join('<br>')}</div>`}
   return h}
+const FLAGH='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2"><path d="M5 22V3"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg>';
+const MZL={access:'Acceso',parking:'Estacionamiento',marshal:'Encargado / comisario',evac:'Evacuación',capacity:'Capacidad',notes:'Observaciones'};
+function mzCircle(c,r){const out=[];for(let k=0;k<=48;k++){const a=k/48*2*Math.PI;out.push([c[0]+Math.sin(a)*r/mPerDegLon(c[1]),c[1]+Math.cos(a)*r/mPerDegLat])}return out}
+function mzInside(z){return dItems().filter(x=>x.id!==z.id&&x.type!=='media').filter(x=>{const pts=x.type==='zone'||x.type==='line'?x.coords:x.coords?[x.coords]:[];return pts.some(p=>dist(p,z.coords)<=(z.radius||300))})}
+function mzHTML(z){const st=STAGES.find(s=>s.id===z.stage),ins=mzInside(z),extra=$('tExtra').checked;
+  const lbl=x=>x.type==='zone'?DZK[x.kind]?.l:x.type==='line'?DL[x.kind]?.l:x.type==='photo'?'Foto de referencia':x.type==='callout'?'Llamador':DK[x.kind]?.l;
+  const col=x=>x.type==='zone'?DZK[x.kind]?.c:x.type==='line'?DL[x.kind]?.c:x.type==='photo'?'#ffffff':DK[x.kind]?.c||'#fff';
+  let h=`<div style="display:flex;align-items:center;gap:8px"><span class="mzpin" style="pointer-events:none">${FLAGH}${escH(z.title||'MZ')}</span><span style="color:#a9b1ba">Media Zone${st?' · '+escH(st.id)+(z.km!=null?' km '+(+z.km).toFixed(2).replace('.',','):''):''}</span></div>`;
+  if(z.msg)h+=`<div style="margin-top:8px;padding:6px 8px;border-radius:8px;background:rgba(255,204,0,.15);border:1px solid rgba(255,204,0,.45)">${escH(z.msg)}</div>`;
+  if(z.desc)h+=`<div style="margin-top:6px">${escH(z.desc)}</div>`;
+  const f=Object.entries(MZL).filter(([k])=>z.mz&&z.mz[k]).map(([k,l])=>`<div style="margin-top:4px"><b>${l}:</b> ${escH(z.mz[k])}</div>`).join('');if(f)h+=`<div style="margin-top:6px">${f}</div>`;
+  const pass=passesOf(z.stage||'').map(p=>{const t=((DATA&&DATA.event&&DATA.event.times)||{})[p]||TIMES[p];const m=toMin(t);return m!=null?`${p}: estar ${hhmm(m-EVENT.arriveBefore)} · largada ${t}`:''}).filter(Boolean);
+  if(pass.length)h+=`<div style="margin-top:6px;color:#7fe8da">${pass.join('<br>')}</div>`;
+  if(ins.length&&extra)h+=`<div style="margin-top:8px;font-weight:600">En esta zona (${ins.length})</div>`+ins.map(x=>`<div style="display:flex;gap:6px;align-items:center;margin-top:3px"><i style="width:10px;height:10px;border-radius:50%;background:${col(x)};flex:none"></i>${escH(x.title||lbl(x)||'')}${x.title&&lbl(x)?` <span style="color:#a9b1ba">· ${escH(lbl(x))}</span>`:''}</div>`).join('');
+  const ph=ins.filter(x=>x.type==='photo'&&x.path).slice(0,4);if(ph.length)h+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px">${ph.map(x=>`<img src="${escH(x.path)}" alt="" style="width:100%;border-radius:6px;aspect-ratio:4/3;object-fit:cover">`).join('')}</div>`;
+  h+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px"><button data-plan-to="${escH(z.id)}" style="border:0;border-radius:10px;background:#1fb5a5;color:#032b27;font-weight:700;padding:9px;cursor:pointer">Cómo llegar</button><button data-plan-from="${escH(z.id)}" style="border:1px solid #7fe8da;border-radius:10px;background:transparent;color:#fff;font-weight:600;padding:9px;cursor:pointer">Ir desde acá a…</button></div>`;
+  return h}
+let mzMarkers={};
+function openMZ(id){const z=DATA&&DATA.items[id];if(!z)return;if(z.stage&&cur&&z.stage!==cur.id)select(z.stage);map.easeTo({center:z.coords,zoom:Math.max(map.getZoom(),14.5),duration:700});setTimeout(()=>{const m=mzMarkers[id];if(m&&!m.getPopup().isOpen())m.togglePopup()},750)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-plan-to],[data-plan-from]');if(!t)return;openPlan(t.dataset.planFrom||'SERVICE',t.dataset.planTo||'')});
+
+/* ---------- planificador de traslados: ruta real, sin contramano por tramos, con horarios ---------- */
+const CAR_KMMIN=1.5; // velocidad media de referencia en tramo (90 km/h) para estimar el paso del primer auto
+function placeOpts(){const z=dItems().filter(i=>i.type==='media'&&i.coords).sort((a,b)=>STAGES.findIndex(s=>s.id===a.stage)-STAGES.findIndex(s=>s.id===b.stage)||(a.km??0)-(b.km??0));
+  return [{v:'SERVICE',t:'Asistencia · '+EVENT.service.name}].concat(z.flatMap(m=>{const ps=passesOf(m.stage||'');return ps.length>1?ps.map(p=>({v:m.id+'|'+p,t:`${m.title||'MZ'} · ${p}${m.km!=null?' km '+(+m.km).toFixed(1).replace('.',','):''}`})):[{v:m.id+'|'+(ps[0]||''),t:`${m.title||'MZ'} · ${m.stage||''}${m.km!=null?' km '+(+m.km).toFixed(1).replace('.',','):''}`}]}))}
+function openPlan(from,to){const o=placeOpts();const opt=(sel)=>{const hit=o.findIndex(x=>x.v===sel||x.v.split('|')[0]===sel);return o.map((x,k)=>`<option value="${escH(x.v)}" ${k===hit?'selected':''}>${escH(x.t)}</option>`).join('')};
+  $('plFrom').innerHTML=opt(from||'SERVICE');$('plTo').innerHTML=opt(to||'');if(!to&&o.length>1&&$('plTo').value===$('plFrom').value)$('plTo').selectedIndex=$('plFrom').selectedIndex===0?1:0;
+  $('planOut').innerHTML=o.length<2?'<div class="pv info">Todavía no hay Media Zones cargadas.</div>':'';$('plan').classList.add('on');document.querySelectorAll('.maplibregl-popup').forEach(p=>p.remove())}
+$('plX').onclick=()=>$('plan').classList.remove('on');$('plan').onclick=e=>{if(e.target.id==='plan')$('plan').classList.remove('on')};
+function placeOf(v){if(v==='SERVICE')return {name:'la asistencia',p:EVENT.service.p,service:true};const [id,pass]=v.split('|');const z=DATA.items[id];return {name:z.title||'MZ',p:z.coords,z,pass,km:z.km||0}}
+function passStart(pass){const t=((DATA&&DATA.event&&DATA.event.times)||{})[pass]||TIMES[pass];return toMin(t)}
+/* recorre la ruta y mira si va por algún tramo y en qué sentido */
+function routeCheck(coords){let against=0,along=0;const hit={};
+  for(let k=1;k<coords.length;k++){const a=coords[k-1],b=coords[k],d=dist(a,b);if(d<1)continue;const n=Math.max(1,Math.round(d/20)),rb=bearing(a,b);
+    for(let j=0;j<n;j++){const p=[a[0]+(b[0]-a[0])*(j+.5)/n,a[1]+(b[1]-a[1])*(j+.5)/n];let best=null;
+      for(const s of STAGES){const bx=s.__bb||(s.__bb=(()=>{let b=[180,90,-180,-90];s.line.forEach(([x,y])=>{b=[Math.min(b[0],x),Math.min(b[1],y),Math.max(b[2],x),Math.max(b[3],y)]});return [b[0]-.0005,b[1]-.0005,b[2]+.0005,b[3]+.0005]})());
+        if(p[0]<bx[0]||p[0]>bx[2]||p[1]<bx[1]||p[1]>bx[3])continue;for(const q of s.pts){const dd=dist(p,q.p);if(dd<22&&(!best||dd<best.d))best={d:dd,s,q}}}
+      if(!best)continue;const diff=Math.abs(((rb-best.q.brg)+540)%360-180),seg=d/n;
+      if(diff>135){against+=seg;hit[best.s.id]=(hit[best.s.id]||0)+seg}else if(diff<45)along+=seg}}
+  return {against,along,stages:Object.keys(hit).filter(k=>hit[k]>60)}}
+async function calcPlan(){const A=placeOf($('plFrom').value),B=placeOf($('plTo').value),out=$('planOut');
+  if($('plFrom').value===$('plTo').value){out.innerHTML='<div class="pv warn">Elegí un destino distinto del origen.</div>';return}
+  out.innerHTML='<div class="pv info">Buscando la ruta…</div>';
+  let routes;try{const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${A.p[0]},${A.p[1]};${B.p[0]},${B.p[1]}?alternatives=3&overview=full&geometries=geojson`);
+    const j=await r.json();if(j.code!=='Ok'||!j.routes.length)throw new Error('sin ruta');routes=j.routes}catch(e){out.innerHTML='<div class="pv bad">No pude calcular la ruta (hace falta internet). Probá de nuevo.</div>';return}
+  const an=routes.map(rt=>({rt,ck:routeCheck(rt.geometry.coordinates)}));
+  const okR=an.filter(x=>x.ck.against<60),pick=okR[0]||an.sort((a,b)=>a.ck.against-b.ck.against)[0],valid=pick.ck.against<60;
+  map.getSource('plan').setData({type:'FeatureCollection',features:[{type:'Feature',properties:{c:valid?'#ffcc33':'#ff3b30'},geometry:pick.rt.geometry}]});
+  const g=pick.rt.geometry.coordinates;let bb=[180,90,-180,-90];g.forEach(([x,y])=>{bb=[Math.min(bb[0],x),Math.min(bb[1],y),Math.max(bb[2],x),Math.max(bb[3],y)]});
+  const wide=innerWidth>700;map.fitBounds([[bb[0],bb[1]],[bb[2],bb[3]]],{padding:wide?{top:80,bottom:300,left:400,right:80}:{top:60,bottom:260,left:30,right:30},pitch:0,duration:900});
+  const km=(pick.rt.distance/1000).toFixed(1).replace('.',','),mins=Math.ceil(pick.rt.duration/60*(EVENT.travelFactor||1.25)/5)*5;
+  let h=`<div class="pgrid"><div><b>${km} km</b><span>por camino</span></div><div><b>${fmtDur(mins)}</b><span>viaje estimado (con margen)</span></div><div><b>${an.length}</b><span>ruta${an.length===1?'':'s'} analizada${an.length===1?'':'s'}</span></div></div>`;
+  h+=valid?`<div class="pv ok"><b>✓ Sin contramano.</b> ${pick.ck.along>100?'La ruta usa '+Math.round(pick.ck.along/100)/10+' km de tramo en sentido de carrera: solo antes del cierre del tramo.':'No circula por ningún tramo.'}</div>`
+    :`<div class="pv bad"><b>⚠ No encontré una ruta sin contramano.</b> La mejor pasa ${Math.round(pick.ck.against)} m a contramano por ${pick.ck.stages.join(', ')||'un tramo'}. No usar: consultá el camino con la organización.</div>`;
+  // horarios
+  const PD=EVENT.passDuration||90,AB=EVENT.arriveBefore||120;
+  const sA=A.service?null:passStart(A.pass),sB=B.service?null:passStart(B.pass);
+  if(A.service&&sB!=null){const lim=sB-AB;h+=`<div class="pv info"><b>Salir de la asistencia a más tardar ${hhmm(lim-mins)}</b><br>para estar en ${escH(B.name)} a las ${hhmm(lim)} (${B.pass} larga a las ${hhmm(sB)}).</div>`}
+  else if(B.service&&sA!=null){const free=Math.round(sA+A.km/CAR_KMMIN+PD);h+=`<div class="pv info"><b>Llegada a la asistencia ≈ ${hhmm(free+mins)}</b><br>Saliendo de ${escH(A.name)} cuando termina la pasada (≈ ${hhmm(free)}: largada ${hhmm(sA)} + paso por el km ${(+A.km).toFixed(1).replace('.',',')} + ${PD} min de pasada).</div>`}
+  else if(sA!=null&&sB!=null){const free=Math.round(sA+A.km/CAR_KMMIN+PD),arr=free+mins,lim=sB-AB,mg=lim-arr;
+    h+=`<div class="pv ${mg>=15?'ok':mg>=0?'warn':'bad'}"><b>${mg>=0?'Llegás con '+fmtDur(mg)+' de margen':'No llegás: faltan '+fmtDur(-mg)}</b><br>Salida de ${escH(A.name)} ≈ ${hhmm(free)} (fin de la pasada ${A.pass}) · llegada ≈ ${hhmm(arr)} · hay que estar en ${escH(B.name)} a las ${hhmm(lim)} (${B.pass} larga ${hhmm(sB)}).</div>`;
+    if(sB<sA)h+=`<div class="pv bad">${B.pass} corre antes que ${A.pass}: ir hacia atrás en el orden de carrera no es posible.</div>`}
+  else h+=`<div class="pv warn">Faltan los horarios de largada para calcular a qué hora salir y llegar.</div>`;
+  h+=`<button class="go" style="background:transparent;border:1px solid var(--cyan);color:var(--ink)" onclick="document.getElementById('plan').classList.remove('on')">Ver la ruta en el mapa</button>`;
+  h+=`<div style="font-size:11.5px;color:var(--mute);margin-top:8px">Ruta calculada con OpenStreetMap. Verificala con el itinerario oficial y los cierres de tramo.</div>`;
+  out.innerHTML=h}
+$('plGo').onclick=calcPlan;
 function drawData(){
   if(!map.getSource('dzones'))return;const L=dItems();
   const on=id=>$(id).checked;
   map.getSource('dzones').setData({type:'FeatureCollection',features:on('tZones')?L.filter(i=>i.type==='zone').map(i=>({type:'Feature',properties:{id:i.id,c:DZK[i.kind]?.c||'#fff'},geometry:{type:'Polygon',coordinates:[[...i.coords,i.coords[0]]]}})):[]});
   map.getSource('dlines').setData({type:'FeatureCollection',features:on('tAccess')?L.filter(i=>i.type==='line').map(i=>({type:'Feature',properties:{id:i.id,c:DL[i.kind]?.c||'#fff'},geometry:{type:'LineString',coordinates:i.coords}})):[]});
   map.getSource('dleaders').setData({type:'FeatureCollection',features:on('tCall')?L.filter(i=>i.type==='callout').map(i=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[i.coords,i.label]}})):[]});
-  dMarkers.forEach(m=>m.remove());dMarkers=[];
+  map.getSource('dmz').setData({type:'FeatureCollection',features:on('tMz')?L.filter(i=>i.type==='media'&&i.coords).map(i=>({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[mzCircle(i.coords,i.radius||300)]}})):[]});
+  dMarkers.forEach(m=>m.remove());dMarkers=[];mzMarkers={};
+  if(on('tMz'))L.filter(i=>i.type==='media'&&i.coords).forEach(z=>{const e=el(FLAGH+'<b></b>','mzpin');e.querySelector('b').textContent=z.title||'MZ';
+    const pop=new maplibregl.Popup({offset:[10,-26],closeButton:true,maxWidth:'340px'});pop.on('open',()=>pop.setHTML(mzHTML(z)));pop.setHTML(mzHTML(z));
+    const m=new maplibregl.Marker({element:e,anchor:'bottom-left',offset:[-3,0]}).setLngLat(z.coords).setPopup(pop).addTo(map);dMarkers.push(m);mzMarkers[z.id]=m});
   for(const i of L){
     if((i.type==='point'&&on('tZones'))||(i.type==='photo'&&on('tPhotos'))){if(!i.coords)continue;let e;
       if(i.type==='photo'){e=el('','pin');e.style.cssText='width:38px;height:38px;border-radius:10px;border:2px solid #fff;background:#222 center/cover;--c:#fff';if(i.path)e.style.backgroundImage=`url("${encodeURI(i.path)}")`}
@@ -746,16 +848,16 @@ function drawData(){
       const t=el('','');t.textContent=i.title||'';t.style.cssText='background:rgba(15,17,20,.9);border:1px solid rgba(255,255,255,.2);border-left:3px solid #1fb5a5;color:#fff;padding:5px 9px;border-radius:8px;font:600 12.5px Inter;white-space:nowrap;cursor:pointer';
       const pop=new maplibregl.Popup({offset:14,maxWidth:'320px'});pop.on('open',()=>pop.setHTML(popupHTML(i)));pop.setHTML(popupHTML(i));
       dMarkers.push(new maplibregl.Marker({element:t}).setLngLat(i.label).setPopup(pop).addTo(map))}}}
-['tPhotos','tAccess','tCall','tExtra'].forEach(id=>$(id).addEventListener('change',drawData));
+['tPhotos','tAccess','tCall','tExtra','tMz'].forEach(id=>$(id).addEventListener('change',drawData));
 async function pubPhoto(i){if(!i.path)return null;try{const r=await fetch(i.path);if(!r.ok)return null;const b=await r.blob(),u=URL.createObjectURL(b);
   const im=await new Promise((res,rej)=>{const x=new Image();x.onload=()=>res(x);x.onerror=rej;x.src=u});const k=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
   c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);return c.toDataURL('image/jpeg',0.82)}catch(e){return null}}
-window.SMVER('1.7','#panel .ver');
+window.SMVER('1.8','#panel .ver');
 $('pdfBtn').onclick=async()=>{const times=Object.assign({},(DATA&&DATA.event&&DATA.event.times)||{},TIMES);
   await window.SMPDF({map,stages:STAGES,routes:ROUTES,service:EVENT.service,event:{arriveBefore:EVENT.arriveBefore,travelFactor:EVENT.travelFactor,contacts:EVENT.contacts,group:EVENT.group,times},
     items:dItems(),eventName:'Rally de Córdoba 2027',logo:document.querySelector('#codasur img')?.src,fileName:'Media-Safety-Book-Rally-de-Cordoba-2027',jspdfURL:window.JSPDF_URL,
     hideLayers:['sbeam','srays','sbarglow','sbar','allline','route','routecase'],
-    describe:i=>{const d=i.type==='zone'?DZK[i.kind]:i.type==='line'?DL[i.kind]:i.type==='point'?DK[i.kind]:i.type==='photo'?{l:'Foto de referencia',c:'#ffffff'}:{l:'Llamador',c:'#9fe5dc'};return {tipo:(d&&d.l)||'',c:(d&&d.c)||'#ffffff',spot:SPOTL[i.spot],lens:lensFor(i.mm)}},
+    describe:i=>{const d=i.type==='media'?{l:'Media Zone',c:'#0e8f84'}:i.type==='zone'?DZK[i.kind]:i.type==='line'?DL[i.kind]:i.type==='point'?DK[i.kind]:i.type==='photo'?{l:'Foto de referencia',c:'#ffffff'}:{l:'Llamador',c:'#9fe5dc'};return {tipo:(d&&d.l)||'',c:(d&&d.c)||'#ffffff',spot:SPOTL[i.spot],lens:lensFor(i.mm)}},
     photo:pubPhoto,
     beforeSnap:s=>map.getSource('stage').setData({type:'FeatureCollection',features:[{type:'Feature',properties:{c:'#ffffff'},geometry:{type:'LineString',coordinates:s.line}}]}),
     afterAll:()=>{if(cur)select(cur.id)}})};
