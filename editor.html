@@ -118,6 +118,7 @@ label.f{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
   #stageSel{max-width:none;flex:1}
   #syncTxt{display:none}
   #field{display:flex;position:absolute;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:3;flex-direction:column;gap:8px;padding:12px}
+  .maplibregl-ctrl-bottom-left{left:auto;right:0;bottom:auto;top:calc(env(safe-area-inset-top) + 62px)}
   #hint{bottom:auto;top:calc(env(safe-area-inset-top) + 64px);left:8px;right:8px;transform:none;max-width:none;flex-wrap:wrap}
   #hint #hintTxt{flex:1 0 100%}
   #hint .btn{flex:1}
@@ -126,6 +127,22 @@ label.f{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
 #side.sheet~#field{display:none!important}
 #tabs .x{display:none;flex:0 0 44px;font-size:20px}
 @media (max-width:760px){#tabs .x{display:block}}
+#cross,#drawBar{display:none}
+@media (max-width:760px){
+  body.drawing #field,body.drawing #hint{display:none!important}
+  body.drawing #drawBar{display:flex;position:absolute;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:4;flex-direction:column;gap:8px;padding:12px}
+  body.drawing.mira #cross{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;pointer-events:none}
+  body.drawing.dedo #map{touch-action:none}
+  #dbTxt{font-size:13.5px;line-height:1.35}
+  #drawBar .seg{display:grid;grid-template-columns:1fr 1fr;background:rgba(255,255,255,.07);border-radius:12px;padding:3px;gap:3px}
+  #drawBar .seg button{border:0;background:transparent;border-radius:9px;min-height:40px;font-size:13.5px;color:var(--mute)}
+  #drawBar .seg button.on{background:rgba(255,255,255,.16);color:var(--ink);font-weight:600}
+  #drawBar .big{min-height:56px;font-size:17px;font-weight:600;border-radius:16px}
+  #drawBar .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  #drawBar .row3 .btn{min-height:48px}
+  .vx{width:26px;height:26px;border-width:4px}
+  .pin{width:36px;height:36px;font-size:15px}
+}
 #field .big{min-height:58px;font-size:17px;font-weight:600;border-radius:16px}
 #field .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #field .grid .btn{min-height:52px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
@@ -185,6 +202,14 @@ label.f{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
   </div>
 </section>
 
+<div id="cross" aria-hidden="true"><svg viewBox="0 0 80 80" width="80" height="80"><circle cx="40" cy="40" r="15" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="5"/><circle cx="40" cy="40" r="15" fill="none" stroke="#fff" stroke-width="2.5"/>
+  <path d="M40 4v20M40 56v20M4 40h20M56 40h20" stroke="#000" stroke-opacity=".55" stroke-width="5"/><path d="M40 4v20M40 56v20M4 40h20M56 40h20" stroke="#7fe8da" stroke-width="2.5"/><circle cx="40" cy="40" r="2.5" fill="#7fe8da"/></svg></div>
+<section id="drawBar" class="glass" aria-label="Marcar en el mapa">
+  <div id="dbTxt"></div>
+  <div class="seg" id="dbSeg" role="group" aria-label="Forma de marcar"><button data-m="mira" class="on">Con la mira</button><button data-m="dedo">Trazar con el dedo</button></div>
+  <button class="btn pri big" id="dbAdd">Agregar en la mira</button>
+  <div class="row3"><button class="btn" id="dbUndo">Deshacer</button><button class="btn" id="dbOk">Terminar</button><button class="btn" id="dbNo">Cancelar</button></div>
+</section>
 <input type="file" id="fileIn" accept="image/jpeg,image/heic,image/heif,image/png,.jpg,.jpeg,.heic" multiple hidden>
 <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
 <div id="drop">Soltá las fotos para ubicarlas en el mapa</div>
@@ -317,6 +342,34 @@ window.SMPDF=async function(A){
     if(saved.t)map.setTerrain(saved.t);map.jumpTo({center:saved.c,zoom:saved.z,bearing:saved.b,pitch:saved.p});ov.remove();if(A.afterAll)A.afterAll()}
   function alertBox(t){const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:100;background:#3a0d0b;color:#fff;border:1px solid #ff3b30;border-radius:12px;padding:12px 16px;font:14px Inter,system-ui;max-width:90vw';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),8000)}
 };
+</script>
+<script>/* ===== Navegación: centrar, giro con dos dedos (celular y trackpad), 3D sin perder el tramo ===== */
+window.SMNAV=function(map,opts){
+  // gestos estándar: dos dedos para girar y acercar, dos dedos arriba/abajo para inclinar, botón derecho para girar
+  map.touchZoomRotate.enable();map.touchZoomRotate.enableRotation();map.touchPitch.enable();map.dragRotate.enable();map.keyboard.enable();
+  const box=map.getContainer();
+  // compu con trackpad: deslizar dos dedos de costado gira el mapa (arriba/abajo sigue acercando)
+  box.addEventListener('wheel',e=>{if(e.ctrlKey)return;const ax=Math.abs(e.deltaX),ay=Math.abs(e.deltaY);
+    if(ax>2&&ax>ay*1.3){e.preventDefault();e.stopPropagation();map.setBearing(map.getBearing()+e.deltaX*0.3)}},{passive:false,capture:true});
+  // Safari en Mac: gesto de rotación del trackpad
+  let g=null;
+  box.addEventListener('gesturestart',e=>{e.preventDefault();g={b:map.getBearing(),z:map.getZoom()}});
+  box.addEventListener('gesturechange',e=>{e.preventDefault();if(g)map.jumpTo({bearing:g.b-e.rotation,zoom:g.z+Math.log2(e.scale||1)})});
+  box.addEventListener('gestureend',e=>{e.preventDefault();g=null});
+  // botón Centrar junto al zoom
+  const api={
+    center(o={}){const b=opts.bounds();if(!b)return;const p=o.pitch??map.getPitch(),br=o.bearing??map.getBearing();
+      let cam=null;try{cam=map.cameraForBounds(b,{padding:opts.padding(),bearing:br})}catch(e){}
+      if(!cam){map.fitBounds(b,{padding:opts.padding(),duration:o.duration??900});return}
+      const z=cam.zoom-(p>5?Math.min(1.3,0.25+p/60*0.75):0);
+      map.easeTo({center:cam.center,zoom:Math.max(3,z),bearing:br,pitch:p,duration:o.duration??900})},
+    along(){const s=opts.stage&&opts.stage();if(!s)return 0;const a=s.line[0],b=s.line[s.line.length-1],R=Math.PI/180;
+      return (Math.atan2((b[0]-a[0])*Math.cos(a[1]*R),b[1]-a[1])/R+360)%360}};
+  class Ctl{onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group';
+      d.innerHTML='<button type="button" title="Centrar el tramo" aria-label="Centrar el tramo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" style="display:block;margin:auto"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="#fff"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>';
+      d.querySelector('button').onclick=()=>api.center();return d}onRemove(){}}
+  map.addControl(new Ctl(),opts.position||'top-right');
+  return api};
 </script>
 <script>
 {
@@ -464,6 +517,9 @@ const map=new maplibregl.Map({container:'map',center:[-64.38,-31.5],zoom:9,maxPi
   layers:[{id:'sat',type:'raster',source:'sat'},{id:'hill',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':0.45,'hillshade-shadow-color':'#0a0f1a'}},
     {id:'roads',type:'raster',source:'roads',paint:{'raster-opacity':0.85}},{id:'places',type:'raster',source:'places',paint:{'raster-opacity':0.9}}]}});
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-left');
+const NAV=window.SMNAV(map,{position:'bottom-left',stage:()=>cur,
+  bounds:()=>{if(!cur)return null;let a=[180,90,-180,-90];cur.line.forEach(([x,y])=>{a=[Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)]});return [[a[0],a[1]],[a[2],a[3]]]},
+  padding:()=>innerWidth<=760?{top:80,bottom:250,left:30,right:60}:{top:90,bottom:40,left:90,right:400}});
 map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-left');
 const EFC={type:'FeatureCollection',features:[]};
 let mapReady=false;
@@ -498,7 +554,7 @@ $('stageSel').value=cur.id;
 $('stageSel').onchange=e=>{cur=STAGES.find(s=>s.id===e.target.value);if(map.getLayer('st'))map.setPaintProperty('st','line-color',['case',['==',['get','id'],cur.id],'#7fe8da','#ffffff']);fitStage();renderPane()};
 function fitStage(){if(!mapReady)return;map.setPaintProperty('st','line-color',['case',['==',['get','id'],cur.id],'#7fe8da','#ffffff']);
   let a=[180,90,-180,-90];cur.line.forEach(([x,y])=>{a=[Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)]});
-  const ph=innerWidth<=760;map.fitBounds([[a[0],a[1]],[a[2],a[3]]],{padding:ph?{top:80,bottom:240,left:30,right:30}:{top:90,bottom:40,left:90,right:400},duration:700})}
+  NAV.center({duration:700})}
 
 /* =====================================================================
    DIBUJO
@@ -509,20 +565,58 @@ document.querySelectorAll('button[data-t]').forEach(b=>b.onclick=()=>{setMode(b.
 function setMode(m,pr){cancelDraft();mode=m;preset=pr||null;document.querySelectorAll('button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===m&&(b.dataset.preset||null)===preset));
   map.getCanvas().style.cursor=m==='select'?'':'crosshair';
   const tx={point:'Tocá el mapa donde va el punto.',zone:'Tocá las esquinas de la zona una por una. Al terminar, tocá “Terminar”.',line:'Tocá el camino punto por punto. Al terminar, tocá “Terminar”.',callout:'Tocá primero el lugar al que señala, después dónde va el cartel.'}[m];
-  if(tx){$('hintTxt').textContent=tx;$('hintOk').style.display=(m==='zone'||m==='line')?'':'none';$('hint').classList.add('on')}else $('hint').classList.remove('on')}
+  if(tx){$('hintTxt').textContent=tx;$('hintOk').style.display=(m==='zone'||m==='line')?'':'none';$('hint').classList.add('on')}else $('hint').classList.remove('on');
+  phoneDraw(m!=='select')}
+/* ---------- marcar en el celular: mira fija o trazo con el dedo ---------- */
+function phoneDraw(on){const b=document.body;if(!on||!isPhone()){b.classList.remove('drawing','mira','dedo');map.dragPan.enable();return}
+  $('side').classList.remove('sheet');b.classList.add('drawing');setHow(howTo)}
+function setHow(h){howTo=(h==='dedo'&&(mode==='zone'||mode==='line'))?'dedo':'mira';const b=document.body;b.classList.toggle('mira',howTo==='mira');b.classList.toggle('dedo',howTo==='dedo');
+  document.querySelectorAll('#dbSeg button').forEach(x=>x.classList.toggle('on',x.dataset.m===howTo));$('dbSeg').style.display=(mode==='zone'||mode==='line')?'':'none';
+  if(howTo==='dedo')map.dragPan.disable();else map.dragPan.enable();barText()}
+function barText(){if(!document.body.classList.contains('drawing'))return;const n=draft.length,shape=mode==='zone'||mode==='line';
+  const name=placingPhoto?'la foto':mode==='point'?'el punto':mode==='callout'?(n?'el cartel':'el lugar al que señala'):mode==='zone'?(preset==='park'?'el estacionamiento':'la zona'):(preset==='alt'?'el camino alternativo':'el camino');
+  $('dbTxt').innerHTML=howTo==='dedo'?`Dibujá <b>${name}</b> con un dedo sobre el mapa. Con dos dedos seguís moviendo y girando.`:
+    `Mové el mapa hasta que la mira quede sobre ${shape&&n?'la siguiente esquina':name} y tocá <b>${shape?'Agregar':'Poner aquí'}</b>.${shape?` <span class="mute">(${n} ${mode==='zone'?'esquina':'punto'}${n===1?'':'s'})</span>`:''}`;
+  $('dbAdd').style.display=howTo==='mira'?'':'none';$('dbAdd').textContent=shape?'Agregar en la mira':placingPhoto?'Ubicar la foto aquí':mode==='callout'?(n?'Poner el cartel aquí':'Marcar el lugar aquí'):'Poner el punto aquí';
+  $('dbUndo').style.display=shape||mode==='callout'?'':'none';$('dbUndo').disabled=!n;
+  $('dbOk').style.display=shape?'':'none';$('dbOk').disabled=n<(mode==='zone'?3:2)}
+document.querySelectorAll('#dbSeg button').forEach(b=>b.onclick=()=>setHow(b.dataset.m));
+$('dbAdd').onclick=()=>{if(navigator.vibrate)navigator.vibrate(15);addAt(r6(map.getCenter()))};
+$('dbUndo').onclick=()=>{draft.pop();drawDraft();barText()};
+$('dbOk').onclick=finishDraft;
+$('dbNo').onclick=()=>{placingPhoto=null;setMode('select')};
+/* trazo con el dedo: se toma el recorrido del dedo y se simplifica */
+(()=>{const box=map.getCanvasContainer();let stroke=null;
+  const pt=t=>{const r=box.getBoundingClientRect();return [t.clientX-r.left,t.clientY-r.top]};
+  box.addEventListener('touchstart',e=>{if(!(document.body.classList.contains('drawing')&&howTo==='dedo'))return;
+    if(e.touches.length!==1){stroke=null;map.dragPan.disable();return}e.preventDefault();stroke=[pt(e.touches[0])]},{passive:false});
+  box.addEventListener('touchmove',e=>{if(!stroke)return;if(e.touches.length!==1){stroke=null;drawDraft();return}e.preventDefault();const q=pt(e.touches[0]),l=stroke[stroke.length-1];
+    if(Math.hypot(q[0]-l[0],q[1]-l[1])>=6){stroke.push(q);const tmp=draft;draft=stroke.map(s=>r6(map.unproject(s)));drawDraft();draft=tmp}},{passive:false});
+  box.addEventListener('touchend',e=>{if(!stroke)return;const s=simplify(stroke,4);stroke=null;
+    if(s.length<(mode==='zone'?3:2)){drawDraft();return}draft=s.map(q=>r6(map.unproject(q)));drawDraft();finishDraft()});
+  function simplify(pts,tol){if(pts.length<3)return pts;const d=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1;let t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)};
+    let mx=0,ix=0;for(let i=1;i<pts.length-1;i++){const v=d(pts[i],pts[0],pts[pts.length-1]);if(v>mx){mx=v;ix=i}}
+    return mx>tol?[...simplify(pts.slice(0,ix+1),tol).slice(0,-1),...simplify(pts.slice(ix),tol)]:[pts[0],pts[pts.length-1]]}})();
 $('hintCancel').onclick=()=>setMode('select');
 $('hintOk').onclick=finishDraft;
 function cancelDraft(){draft=[];if(map.getSource('draft'))map.getSource('draft').setData(EFC)}
 function drawDraft(){const f=[];if(draft.length>1)f.push({type:'Feature',geometry:{type:'LineString',coordinates:mode==='zone'&&draft.length>2?[...draft,draft[0]]:draft}});
   if(mode==='zone'&&draft.length>2)f.push({type:'Feature',geometry:{type:'Polygon',coordinates:[[...draft,draft[0]]]}});
   draft.forEach(p=>f.push({type:'Feature',geometry:{type:'Point',coordinates:p}}));map.getSource('draft').setData({type:'FeatureCollection',features:f})}
+const isPhone=()=>innerWidth<=760;
+let howTo='mira';
+const r6=ll=>[+ll.lng.toFixed(6),+ll.lat.toFixed(6)];
 map.on('click',e=>{
-  if(e.originalEvent._took)return;const p=[+e.lngLat.lng.toFixed(6),+e.lngLat.lat.toFixed(6)];
-  if(placingPhoto){const it=P.items[placingPhoto];it.coords=p;Object.assign(it,autoInfo(p));touch(it);placingPhoto=null;$('hint').classList.remove('on');renderAll();selectItem(it.id);return}
+  if(e.originalEvent._took)return;
+  if(isPhone()&&document.body.classList.contains('drawing')&&howTo==='dedo'&&(mode==='zone'||mode==='line'))return;
+  addAt(r6(e.lngLat))});
+function addAt(p){
+  if(placingPhoto){const it=P.items[placingPhoto];it.coords=p;Object.assign(it,autoInfo(p));touch(it);placingPhoto=null;$('hint').classList.remove('on');document.body.classList.remove('drawing','mira','dedo');renderAll();selectItem(it.id);return}
   if(mode==='select'){if(sel){sel=null;renderAll();renderPane()}return}
   if(mode==='point'){const it=newItem('point',{kind:'foto',coords:p});setMode('select');selectItem(it.id);return}
-  if(mode==='zone'||mode==='line'){draft.push(p);drawDraft();$('hintOk').disabled=draft.length<(mode==='zone'?3:2);return}
-  if(mode==='callout'){draft.push(p);if(draft.length===1){$('hintTxt').textContent='Ahora tocá dónde va el cartel.';drawDraft()}else{const it=newItem('callout',{coords:draft[0],label:draft[1],title:'Texto del llamador'});setMode('select');selectItem(it.id)}}});
+  if(mode==='zone'||mode==='line'){draft.push(p);drawDraft();$('hintOk').disabled=draft.length<(mode==='zone'?3:2);barText();return}
+  if(mode==='callout'){draft.push(p);if(draft.length===1){$('hintTxt').textContent='Ahora tocá dónde va el cartel.';drawDraft();barText()}else{const it=newItem('callout',{coords:draft[0],label:draft[1],title:'Texto del llamador'});setMode('select');selectItem(it.id)}}
+  barText()}
 map.on('dblclick',e=>{if(mode==='zone'||mode==='line'){e.preventDefault();finishDraft()}});
 function finishDraft(){if(mode==='zone'&&draft.length>=3){const it=newItem('zone',{kind:preset||'no',coords:[...draft]});setMode('select');selectItem(it.id)}
   else if(mode==='line'&&draft.length>=2){const it=newItem('line',{kind:preset||'acceso',coords:[...draft]});setMode('select');selectItem(it.id)}}
@@ -657,7 +751,8 @@ function paneDetail(el){
   $('dVis').onchange=e=>{i.visible=e.target.checked;touch(i);renderAll()};
   $('dDel').onclick=()=>trashItem(i.id);
   $('dVx')&&($('dVx').onclick=()=>{editingVx=!editingVx;renderAll();renderPane()});
-  $('dPlace')&&($('dPlace').onclick=()=>{placingPhoto=i.id;$('hintTxt').textContent='Tocá el mapa donde se sacó la foto.';$('hintOk').style.display='none';$('hint').classList.add('on')});
+  $('dPlace')&&($('dPlace').onclick=()=>{placingPhoto=i.id;$('hintTxt').textContent='Tocá el mapa donde se sacó la foto.';$('hintOk').style.display='none';$('hint').classList.add('on');
+    if(isPhone()){mode='select';$('side').classList.remove('sheet');document.body.classList.add('drawing');setHow('mira')}});
   $('dAccBtn')&&($('dAccBtn').onclick=()=>findAccess(i));
   $('dDict').onclick=()=>dictate(i,$('dDesc'));
   $('dRec').onclick=()=>recordAudio(i);
@@ -705,7 +800,7 @@ async function storeBlob(id,blob,path){await DB.put('blobs',id,blob);await DB.pu
 document.querySelectorAll('[data-a="photos"]').forEach(b=>b.onclick=()=>$('fileIn').click());
 document.querySelectorAll('[data-a="pdf"]').forEach(b=>b.onclick=askPDF);
 document.querySelector('#tools [data-a="fit"]').onclick=fitStage;
-document.querySelector('#tools [data-a="3d"]').onclick=e=>{const on=!map.getTerrain();map.setTerrain(on?{source:'dem3d',exaggeration:1.6}:null);map.easeTo({pitch:on?60:0,duration:800});e.currentTarget.classList.toggle('on',on)};
+document.querySelector('#tools [data-a="3d"]').onclick=e=>{const on=!map.getTerrain();map.setTerrain(on?{source:'dem3d',exaggeration:1.6}:null);NAV.center({pitch:on?60:0});e.currentTarget.classList.toggle('on',on)};
 $('fileIn').onchange=e=>{addPhotos([...e.target.files]);e.target.value=''};
 $('camIn').onchange=e=>{addPhotos([...e.target.files],true);e.target.value=''};
 let dragN=0;addEventListener('dragenter',e=>{if([...e.dataTransfer.types].includes('Files')){dragN++;$('drop').classList.add('on')}});
