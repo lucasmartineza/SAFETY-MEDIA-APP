@@ -400,6 +400,14 @@ function resample(line,step){const out=[{p:line[0],km:0}];let acc=0,carry=0;
 STAGES.forEach(s=>{s.pts=resample(s.line,25);s.len=s.pts[s.pts.length-1].km});
 function locate(p){let best=null;for(const s of STAGES)for(const q of s.pts){const d=dist(p,q.p);if(!best||d<best.d)best={s,d,km:q.km}}return best}
 const NEAR=4000; // más lejos que esto, no se asigna a ningún tramo
+const SNAP=80;   // fotos y puntos a menos de esto se anclan solos al trazado
+function snapToStage(p){let best=null;for(const s of STAGES){const L=s.line;for(let k=1;k<L.length;k++){const a=L[k-1],b=L[k],kx=mLon(p[1]),ax=(a[0]-p[0])*kx,ay=(a[1]-p[1])*mLat,bx=(b[0]-p[0])*kx,by=(b[1]-p[1])*mLat;
+  const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy||1;let t=-(ax*dx+ay*dy)/l2;t=Math.max(0,Math.min(1,t));const qx=ax+t*dx,qy=ay+t*dy,d=Math.hypot(qx,qy);
+  if(!best||d<best.d)best={d,p:[+(a[0]+(b[0]-a[0])*t).toFixed(6),+(a[1]+(b[1]-a[1])*t).toFixed(6)]}}}return best}
+function anchor(i,on){const base=i.gps||i.coords;if(!base)return false;
+  if(on){const sn=snapToStage(base);if(!sn)return false;i.gps=base;i.coords=sn.p;i.snapped=true;i.gpsOff=Math.round(sn.d)}
+  else{i.coords=base;i.snapped=false}
+  Object.assign(i,autoInfo(i.coords));touch(i);return true}
 
 /* tipos */
 const KINDS={
@@ -611,7 +619,7 @@ map.on('click',e=>{
   if(isPhone()&&document.body.classList.contains('drawing')&&howTo==='dedo'&&(mode==='zone'||mode==='line'))return;
   addAt(r6(e.lngLat))});
 function addAt(p){
-  if(placingPhoto){const it=P.items[placingPhoto];it.coords=p;Object.assign(it,autoInfo(p));touch(it);placingPhoto=null;$('hint').classList.remove('on');document.body.classList.remove('drawing','mira','dedo');renderAll();selectItem(it.id);return}
+  if(placingPhoto){const it=P.items[placingPhoto];it.coords=p;it.gps=null;it.snapped=false;Object.assign(it,autoInfo(p));touch(it);placingPhoto=null;$('hint').classList.remove('on');document.body.classList.remove('drawing','mira','dedo');renderAll();selectItem(it.id);return}
   if(mode==='select'){if(sel){sel=null;renderAll();renderPane()}return}
   if(mode==='point'){const it=newItem('point',{kind:'foto',coords:p});setMode('select');selectItem(it.id);return}
   if(mode==='zone'||mode==='line'){draft.push(p);drawDraft();$('hintOk').disabled=draft.length<(mode==='zone'?3:2);barText();return}
@@ -652,7 +660,7 @@ function renderAll(){
       el.classList.toggle('sel',i.id===sel);el.classList.toggle('hid',!i.visible);el.title=i.title||TYPE_L[i.type];
       el.addEventListener('click',ev=>{ev.stopPropagation();selectItem(i.id)});
       const m=new maplibregl.Marker({element:el,draggable:i.id===sel}).setLngLat(i.coords).addTo(map);
-      m.on('dragend',()=>{const ll=m.getLngLat();i.coords=[+ll.lng.toFixed(6),+ll.lat.toFixed(6)];Object.assign(i,autoInfo(i.coords));touch(i);renderPane()});markers.push(m)}
+      m.on('dragend',()=>{const ll=m.getLngLat();i.coords=[+ll.lng.toFixed(6),+ll.lat.toFixed(6)];i.gps=null;i.snapped=false;Object.assign(i,autoInfo(i.coords));touch(i);renderPane()});markers.push(m)}
     if(i.type==='callout'){
       const dot=mk('','');dot.style.cssText='width:8px;height:8px;border-radius:50%;background:#fff';markers.push(new maplibregl.Marker({element:dot}).setLngLat(i.coords).addTo(map));
       const el=mk(esc(i.title||'Llamador'),'callout'+(i.id===sel?' sel':''));el.style.opacity=i.visible?1:.45;el.addEventListener('click',ev=>{ev.stopPropagation();selectItem(i.id)});
@@ -700,10 +708,12 @@ function paneItems(el){
   el.innerHTML=`${backupDays===null||backupDays>=7?`<div class="banner">${backupDays===null?'Todavía no descargaste ningún respaldo.':'Hace '+backupDays+' días que no descargás un respaldo.'} <a href="#" id="goBk" style="color:#fff">Descargar ahora</a></div>`:''}
   <div class="row"><h3>${esc(cur.id)} · ${esc(cur.name)}</h3><span class="mute small">${L.length} elementos</span></div>
   <div class="mute small" style="margin:2px 0 10px">Herramientas a la izquierda. Arrastrá fotos sobre el mapa para ubicarlas por GPS.</div>
+  ${(()=>{const n=live().filter(x=>x.type==='photo'&&x.coords&&!x.snapped&&x.stage===cur.id&&(snapToStage(x.gps||x.coords)?.d??1e9)<=SNAP).length;return n?`<div class="banner">${n} foto${n>1?'s':''} cerca del camino sin anclar. <a href="#" id="snapAll" style="color:#fff">Anclar al trazado</a></div>`:''})()}
   ${noLoc.length?`<div class="banner">Fotos sin ubicación (${noLoc.length}): tocá una y después “Ubicar a mano”.<div class="list" style="margin-top:6px">${noLoc.map(row).join('')}</div></div>`:''}
   <div class="list">${L.map(row).join('')||'<div class="mute">Todavía no hay nada cargado en este tramo.</div>'}</div>
   ${far.length?`<div class="grp"><h3>Fuera de los tramos (${far.length})</h3><div class="list">${far.map(row).join('')}</div></div>`:''}`;
   el.querySelector('#goBk')?.addEventListener('click',e=>{e.preventDefault();downloadBackup()});
+  el.querySelector('#snapAll')?.addEventListener('click',e=>{e.preventDefault();let n=0;live().filter(x=>x.type==='photo'&&x.coords&&!x.snapped&&x.stage===cur.id).forEach(x=>{const sn=snapToStage(x.gps||x.coords);if(sn&&sn.d<=SNAP&&anchor(x,true))n++});renderAll();renderPane();toast(n+' foto'+(n===1?'':'s')+' anclada'+(n===1?'':'s')+' al trazado')});
   el.querySelectorAll('.it').forEach(r=>r.addEventListener('click',e=>{if(e.target.matches('[data-vis]'))return;const i=P.items[r.dataset.id];selectItem(i.id);if(i.coords)flyTo(i)}));
   el.querySelectorAll('[data-vis]').forEach(c=>c.addEventListener('change',()=>{const i=P.items[c.dataset.vis];i.visible=c.checked;touch(i);renderAll()}))}
 function flyTo(i){const p=i.type==='zone'||i.type==='line'?centroid(i.coords):i.coords;if(p)map.easeTo({center:p,zoom:Math.max(map.getZoom(),15),duration:600})}
@@ -724,9 +734,11 @@ function paneDetail(el){
    <label class="f" for="dDesc">Descripción del lugar</label><textarea id="dDesc" placeholder="Qué hay, cómo se llega, qué cuidar…">${esc(i.desc)}</textarea>
    <div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap"><button class="btn" id="dDict">🎙 Dictar</button><button class="btn" id="dRec">● Grabar audio</button>${i.audio?'<audio id="dAud" controls style="height:36px;max-width:100%"></audio>':''}</div>
    <label class="f" for="dMsg">Mensaje emergente (aparece al tocarlo en el mapa público)</label><textarea id="dMsg" style="min-height:56px" placeholder="Ej.: Prohibido ubicarse del lado externo de la curva">${esc(i.msg)}</textarea>
+   ${(i.type==='photo'||i.type==='point')&&(i.coords||i.gps)?`<div class="row" style="margin-top:10px"><label for="dSnap">Anclado al trazado del tramo<br><span class="mute small">Apagalo para usar la posición GPS donde estabas parado</span></label><input type="checkbox" class="tg" id="dSnap" ${i.snapped?'checked':''}></div>`:''}
    <dl class="facts">
      <dt>Tramo</dt><dd>${st?esc(st.id+' · '+st.name):'Fuera de los tramos'}</dd>
-     ${i.km!=null?`<dt>Km del tramo</dt><dd>${i.km.toFixed(2).replace('.',',')} km${i.off!=null?' · a '+i.off+' m del trazado':''}</dd>`:''}
+     ${i.km!=null?`<dt>Km del tramo</dt><dd>${i.km.toFixed(2).replace('.',',')} km${i.snapped?' · anclado al trazado':i.off!=null?' · a '+i.off+' m del trazado':''}</dd>`:''}
+     ${i.snapped&&i.gpsOff!=null?`<dt>GPS original</dt><dd>a ${i.gpsOff} m del trazado</dd>`:''}
      ${nb.prev?`<dt>Punto anterior</dt><dd>${esc(nb.prev.title||TYPE_L[nb.prev.type])} · ${fmtKm((i.km-nb.prev.km)*1000)} antes</dd>`:''}
      ${nb.next?`<dt>Punto siguiente</dt><dd>${esc(nb.next.title||TYPE_L[nb.next.type])} · ${fmtKm((nb.next.km-i.km)*1000)} después</dd>`:''}
      ${i.type==='photo'&&i.mm?`<dt>Equivalente FF</dt><dd>${i.mm} mm · ${esc(lensFor(i.mm))}</dd><dt>APS-C</dt><dd>${Math.round(i.mm/1.5)} mm (Sony/Nikon) · ${Math.round(i.mm/1.6)} mm (Canon)</dd>`:''}
@@ -751,6 +763,7 @@ function paneDetail(el){
   $('dVis').onchange=e=>{i.visible=e.target.checked;touch(i);renderAll()};
   $('dDel').onclick=()=>trashItem(i.id);
   $('dVx')&&($('dVx').onclick=()=>{editingVx=!editingVx;renderAll();renderPane()});
+  $('dSnap')&&($('dSnap').onchange=e=>{if(!anchor(i,e.target.checked))e.target.checked=false;renderAll();renderPane();if(i.coords)map.easeTo({center:i.coords,duration:400})});
   $('dPlace')&&($('dPlace').onclick=()=>{placingPhoto=i.id;$('hintTxt').textContent='Tocá el mapa donde se sacó la foto.';$('hintOk').style.display='none';$('hint').classList.add('on');
     if(isPhone()){mode='select';$('side').classList.remove('sheet');document.body.classList.add('drawing');setHow('mira')}});
   $('dAccBtn')&&($('dAccBtn').onclick=()=>findAccess(i));
@@ -829,6 +842,7 @@ async function addPhotos(files,fromCam){
       await storeBlob(id,small,path);
       const it={id,type:'photo',kind:'foto',title:'',desc:'',msg:'',visible:true,deleted:false,createdAt:now(),updatedAt:now(),srcKey:hash,file:f.name,path,coords,mm:mm?Math.round(mm):null,dir,
         takenAt:ex.DateTimeOriginal?new Date(ex.DateTimeOriginal).toISOString():null,camera:[ex.Make,ex.Model].filter(Boolean).join(' '),...(coords?autoInfo(coords):{})};
+      if(coords){const sn=snapToStage(coords);if(sn&&sn.d<=SNAP){it.gps=coords;it.coords=sn.p;it.snapped=true;it.gpsOff=Math.round(sn.d);Object.assign(it,autoInfo(sn.p))}}
       P.items[id]=it;touch(it);coords?ok++:noGps++;
     }catch(e){fail.push(f.name+': '+e.message)}}
   renderAll();renderPane();
