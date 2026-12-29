@@ -1319,7 +1319,7 @@
    "visible": true,
    "deleted": false,
    "createdAt": 1798586091591,
-   "updatedAt": 1798586091592,
+   "updatedAt": 1798586092723,
    "coords": [
     -64.284924,
     -31.32335
@@ -1327,8 +1327,35 @@
    "gpsAcc": 9,
    "stage": null,
    "km": null,
-   "off": null
+   "off": null,
+   "signal": {
+    "at": "2026-12-29T23:14:51.601Z",
+    "operator": "Personal",
+    "ok": true,
+    "ms": 87,
+    "mbps": 21.06,
+    "net": null
+   }
+  },
+  "my9bqj4r6lw0z": {
+   "id": "my9bqj4r6lw0z",
+   "type": "point",
+   "kind": "foto",
+   "title": "",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1798586118747,
+   "updatedAt": 1798586118748,
+   "coords": [
+    -64.41586,
+    -32.121643
+   ],
+   "stage": "PE 1/3",
+   "km": 11.55,
+   "off": 5
   }
  },
- "savedAt": "2026-12-29T23:14:51.699Z"
+ "savedAt": "2026-12-29T23:15:21.430Z"
 }
