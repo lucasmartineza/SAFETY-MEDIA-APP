@@ -1282,7 +1282,53 @@
    "stage": "PE 1/3",
    "km": 10.55,
    "off": 22
+  },
+  "my9bpu7zhiph4": {
+   "id": "my9bpu7zhiph4",
+   "type": "photo",
+   "kind": "foto",
+   "title": "",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1798586086465,
+   "updatedAt": 1798586086466,
+   "srcKey": "image.jpg|3104637|1798586086000",
+   "file": "image.jpg",
+   "path": "data/fotos/my9bpu7zhiph4.jpg",
+   "coords": [
+    -64.284923,
+    -31.323351
+   ],
+   "mm": null,
+   "dir": null,
+   "takenAt": null,
+   "camera": "",
+   "stage": null,
+   "km": null,
+   "off": null
+  },
+  "my9bpy6fb5ds5": {
+   "id": "my9bpy6fb5ds5",
+   "type": "point",
+   "kind": "foto",
+   "title": "",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1798586091591,
+   "updatedAt": 1798586091592,
+   "coords": [
+    -64.284924,
+    -31.32335
+   ],
+   "gpsAcc": 9,
+   "stage": null,
+   "km": null,
+   "off": null
   }
  },
- "savedAt": "2026-12-29T23:14:36.953Z"
+ "savedAt": "2026-12-29T23:14:51.699Z"
 }
