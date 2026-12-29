@@ -31,279 +31,6 @@
   ]
  },
  "items": {
-  "mxt5ssyfdeowj": {
-   "id": "mxt5ssyfdeowj",
-   "type": "point",
-   "kind": "foto",
-   "title": "",
-   "desc": "",
-   "msg": "",
-   "visible": true,
-   "deleted": false,
-   "createdAt": 1797608688279,
-   "updatedAt": 1797608689447,
-   "coords": [
-    -64.39599,
-    -31.63262
-   ],
-   "gpsAcc": 16,
-   "stage": null,
-   "km": null,
-   "off": null,
-   "signal": {
-    "at": "2026-12-18T15:44:48.289Z",
-    "operator": "Personal",
-    "ok": true,
-    "ms": 125,
-    "mbps": 20.72,
-    "net": null
-   }
-  },
-  "mxt5sxyjes598": {
-   "id": "mxt5sxyjes598",
-   "type": "point",
-   "kind": "senal",
-   "title": "Señal Buena",
-   "desc": "Te grabo lo que yo quiera leerme.",
-   "msg": "",
-   "visible": true,
-   "deleted": false,
-   "createdAt": 1797608694763,
-   "updatedAt": 1797608702349,
-   "coords": [
-    -64.395929,
-    -31.63251
-   ],
-   "signal": {
-    "at": "2026-12-18T15:44:54.190Z",
-    "operator": "Personal",
-    "ok": true,
-    "ms": 98,
-    "mbps": 24.71,
-    "net": null
-   },
-   "stage": null,
-   "km": null,
-   "off": null
-  },
-  "mxt5tveqgvv70": {
-   "id": "mxt5tveqgvv70",
-   "type": "photo",
-   "kind": "foto",
-   "title": "",
-   "desc": "",
-   "msg": "",
-   "visible": true,
-   "deleted": false,
-   "createdAt": 1797608738116,
-   "updatedAt": 1797608738117,
-   "srcKey": "image.jpg|3165508|1797608738000",
-   "file": "image.jpg",
-   "path": "data/fotos/mxt5tveqgvv70.jpg",
-   "coords": [
-    -64.395924,
-    -31.632518
-   ],
-   "mm": null,
-   "dir": null,
-   "takenAt": null,
-   "camera": "",
-   "stage": null,
-   "km": null,
-   "off": null
-  },
-  "mxt5u7cg2m9hf": {
-   "id": "mxt5u7cg2m9hf",
-   "type": "point",
-   "kind": "foto",
-   "title": "",
-   "desc": "",
-   "msg": "",
-   "visible": true,
-   "deleted": false,
-   "createdAt": 1797608753584,
-   "updatedAt": 1797608754144,
-   "coords": [
-    -64.395925,
-    -31.632506
-   ],
-   "gpsAcc": 5,
-   "stage": null,
-   "km": null,
-   "off": null,
-   "signal": {
-    "at": "2026-12-18T15:45:53.589Z",
-    "operator": "Personal",
-    "ok": true,
-    "ms": 95,
-    "mbps": 26.77,
-    "net": null
-   }
-  },
-  "mxt5u9xj7b08h": {
-   "id": "mxt5u9xj7b08h",
-   "type": "point",
-   "kind": "foto",
-   "title": "",
-   "desc": "",
-   "msg": "",
-   "visible": true,
-   "deleted": false,
-   "createdAt": 1797608756935,
-   "updatedAt": 1797608757453,
-   "coords": [
-    -64.395926,
-    -31.632505
-   ],
-   "gpsAcc": 5,
-   "stage": null,
-   "km": null,
-   "off": null,
-   "signal": {
-    "at": "2026-12-18T15:45:56.940Z",
-    "operator": "Personal",
-    "ok": true,
-    "ms": 104,
-    "mbps": 42.83,
-    "net": null
-   }
-  },
-  "mxt5ues5zq1pa": {
-   "id": "mxt5ues5zq1pa",
-   "type": "photo",
-   "kind": "foto",
-   "title": "",
-   "desc": "",
-   "msg": "",
-   "visible": true,
-   "deleted": false,
-   "createdAt": 1797608763226,
-   "updatedAt": 1797608763226,
-   "srcKey": "image.jpg|2926698|1797608763000",
-   "file": "image.jpg",
-   "path": "data/fotos/mxt5ues5zq1pa.jpg",
-   "coords": [
-    -64.395925,
-    -31.632509
-   ],
-   "mm": null,
-   "dir": null,
-   "takenAt": null,
-   "camera": "",
-   "stage": null,
-   "km": null,
-   "off": null
-  },
-  "my3msgayj6wd5": {
-   "id": "my3msgayj6wd5",
-   "type": "point",
-   "kind": "foto",
-   "title": "",
-   "desc": "",
-   "msg": "",
-   "visible": true,
-   "deleted": false,
-   "createdAt": 1798241887114,
-   "updatedAt": 1798241888202,
-   "coords": [
-    -64.194972,
-    -31.359624
-   ],
-   "gpsAcc": 10,
-   "stage": null,
-   "km": null,
-   "off": null,
-   "signal": {
-    "at": "2026-12-25T23:38:07.129Z",
-    "operator": "Personal",
-    "ok": true,
-    "ms": 97,
-    "mbps": 22.15,
-    "net": null
-   }
-  },
-  "my3mslh4zcbkg": {
-   "id": "my3mslh4zcbkg",
-   "type": "point",
-   "kind": "senal",
-   "title": "Señal Buena",
-   "desc": "Poner. Es un lugar relindo.",
-   "msg": "",
-   "visible": true,
-   "deleted": false,
-   "createdAt": 1798241893816,
-   "updatedAt": 1798241921073,
-   "coords": [
-    -64.19485,
-    -31.359543
-   ],
-   "signal": {
-    "at": "2026-12-25T23:38:13.405Z",
-    "operator": "Personal",
-    "ok": true,
-    "ms": 83,
-    "mbps": 56.36,
-    "net": null
-   },
-   "stage": null,
-   "km": null,
-   "off": null,
-   "audio": "data/audios/my3mslh4zcbkg.m4a"
-  },
-  "my3mvkwjxqtc9": {
-   "id": "my3mvkwjxqtc9",
-   "type": "photo",
-   "kind": "foto",
-   "title": "",
-   "desc": "",
-   "msg": "",
-   "visible": true,
-   "deleted": false,
-   "createdAt": 1798242033045,
-   "updatedAt": 1798242033046,
-   "srcKey": "image.jpg|2431458|1798242032000",
-   "file": "image.jpg",
-   "path": "data/fotos/my3mvkwjxqtc9.jpg",
-   "coords": [
-    -64.19492,
-    -31.359651
-   ],
-   "mm": null,
-   "dir": null,
-   "takenAt": null,
-   "camera": "",
-   "stage": null,
-   "km": null,
-   "off": null
-  },
-  "my7zbq3p7aipl": {
-   "id": "my7zbq3p7aipl",
-   "type": "point",
-   "kind": "foto",
-   "title": "",
-   "desc": "",
-   "msg": "",
-   "visible": true,
-   "deleted": false,
-   "createdAt": 1798504806373,
-   "updatedAt": 1798504808371,
-   "coords": [
-    -64.284992,
-    -31.323344
-   ],
-   "gpsAcc": 3,
-   "stage": null,
-   "km": null,
-   "off": null,
-   "signal": {
-    "at": "2026-12-29T00:40:06.391Z",
-    "operator": "Personal",
-    "ok": true,
-    "ms": 82,
-    "mbps": 7.03,
-    "net": null
-   }
-  },
   "mxru6bj5fqwal": {
    "id": "mxru6bj5fqwal",
    "type": "callout",
@@ -900,6 +627,279 @@
    "km": 0,
    "off": 1371
   },
+  "mxt5ssyfdeowj": {
+   "id": "mxt5ssyfdeowj",
+   "type": "point",
+   "kind": "foto",
+   "title": "",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1797608688279,
+   "updatedAt": 1797608689447,
+   "coords": [
+    -64.39599,
+    -31.63262
+   ],
+   "gpsAcc": 16,
+   "stage": null,
+   "km": null,
+   "off": null,
+   "signal": {
+    "at": "2026-12-18T15:44:48.289Z",
+    "operator": "Personal",
+    "ok": true,
+    "ms": 125,
+    "mbps": 20.72,
+    "net": null
+   }
+  },
+  "mxt5sxyjes598": {
+   "id": "mxt5sxyjes598",
+   "type": "point",
+   "kind": "senal",
+   "title": "Señal Buena",
+   "desc": "Te grabo lo que yo quiera leerme.",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1797608694763,
+   "updatedAt": 1797608702349,
+   "coords": [
+    -64.395929,
+    -31.63251
+   ],
+   "signal": {
+    "at": "2026-12-18T15:44:54.190Z",
+    "operator": "Personal",
+    "ok": true,
+    "ms": 98,
+    "mbps": 24.71,
+    "net": null
+   },
+   "stage": null,
+   "km": null,
+   "off": null
+  },
+  "mxt5tveqgvv70": {
+   "id": "mxt5tveqgvv70",
+   "type": "photo",
+   "kind": "foto",
+   "title": "",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1797608738116,
+   "updatedAt": 1797608738117,
+   "srcKey": "image.jpg|3165508|1797608738000",
+   "file": "image.jpg",
+   "path": "data/fotos/mxt5tveqgvv70.jpg",
+   "coords": [
+    -64.395924,
+    -31.632518
+   ],
+   "mm": null,
+   "dir": null,
+   "takenAt": null,
+   "camera": "",
+   "stage": null,
+   "km": null,
+   "off": null
+  },
+  "mxt5u7cg2m9hf": {
+   "id": "mxt5u7cg2m9hf",
+   "type": "point",
+   "kind": "foto",
+   "title": "",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1797608753584,
+   "updatedAt": 1797608754144,
+   "coords": [
+    -64.395925,
+    -31.632506
+   ],
+   "gpsAcc": 5,
+   "stage": null,
+   "km": null,
+   "off": null,
+   "signal": {
+    "at": "2026-12-18T15:45:53.589Z",
+    "operator": "Personal",
+    "ok": true,
+    "ms": 95,
+    "mbps": 26.77,
+    "net": null
+   }
+  },
+  "mxt5u9xj7b08h": {
+   "id": "mxt5u9xj7b08h",
+   "type": "point",
+   "kind": "foto",
+   "title": "",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1797608756935,
+   "updatedAt": 1797608757453,
+   "coords": [
+    -64.395926,
+    -31.632505
+   ],
+   "gpsAcc": 5,
+   "stage": null,
+   "km": null,
+   "off": null,
+   "signal": {
+    "at": "2026-12-18T15:45:56.940Z",
+    "operator": "Personal",
+    "ok": true,
+    "ms": 104,
+    "mbps": 42.83,
+    "net": null
+   }
+  },
+  "mxt5ues5zq1pa": {
+   "id": "mxt5ues5zq1pa",
+   "type": "photo",
+   "kind": "foto",
+   "title": "",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1797608763226,
+   "updatedAt": 1797608763226,
+   "srcKey": "image.jpg|2926698|1797608763000",
+   "file": "image.jpg",
+   "path": "data/fotos/mxt5ues5zq1pa.jpg",
+   "coords": [
+    -64.395925,
+    -31.632509
+   ],
+   "mm": null,
+   "dir": null,
+   "takenAt": null,
+   "camera": "",
+   "stage": null,
+   "km": null,
+   "off": null
+  },
+  "my3msgayj6wd5": {
+   "id": "my3msgayj6wd5",
+   "type": "point",
+   "kind": "foto",
+   "title": "",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1798241887114,
+   "updatedAt": 1798241888202,
+   "coords": [
+    -64.194972,
+    -31.359624
+   ],
+   "gpsAcc": 10,
+   "stage": null,
+   "km": null,
+   "off": null,
+   "signal": {
+    "at": "2026-12-25T23:38:07.129Z",
+    "operator": "Personal",
+    "ok": true,
+    "ms": 97,
+    "mbps": 22.15,
+    "net": null
+   }
+  },
+  "my3mslh4zcbkg": {
+   "id": "my3mslh4zcbkg",
+   "type": "point",
+   "kind": "senal",
+   "title": "Señal Buena",
+   "desc": "Poner. Es un lugar relindo.",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1798241893816,
+   "updatedAt": 1798241921073,
+   "coords": [
+    -64.19485,
+    -31.359543
+   ],
+   "signal": {
+    "at": "2026-12-25T23:38:13.405Z",
+    "operator": "Personal",
+    "ok": true,
+    "ms": 83,
+    "mbps": 56.36,
+    "net": null
+   },
+   "stage": null,
+   "km": null,
+   "off": null,
+   "audio": "data/audios/my3mslh4zcbkg.m4a"
+  },
+  "my3mvkwjxqtc9": {
+   "id": "my3mvkwjxqtc9",
+   "type": "photo",
+   "kind": "foto",
+   "title": "",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1798242033045,
+   "updatedAt": 1798242033046,
+   "srcKey": "image.jpg|2431458|1798242032000",
+   "file": "image.jpg",
+   "path": "data/fotos/my3mvkwjxqtc9.jpg",
+   "coords": [
+    -64.19492,
+    -31.359651
+   ],
+   "mm": null,
+   "dir": null,
+   "takenAt": null,
+   "camera": "",
+   "stage": null,
+   "km": null,
+   "off": null
+  },
+  "my7zbq3p7aipl": {
+   "id": "my7zbq3p7aipl",
+   "type": "point",
+   "kind": "foto",
+   "title": "",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1798504806373,
+   "updatedAt": 1798504808371,
+   "coords": [
+    -64.284992,
+    -31.323344
+   ],
+   "gpsAcc": 3,
+   "stage": null,
+   "km": null,
+   "off": null,
+   "signal": {
+    "at": "2026-12-29T00:40:06.391Z",
+    "operator": "Personal",
+    "ok": true,
+    "ms": 82,
+    "mbps": 7.03,
+    "net": null
+   }
+  },
   "my7zf0a2pf3zc": {
    "id": "my7zf0a2pf3zc",
    "type": "zone",
@@ -946,5 +946,5 @@
    "off": 39
   }
  },
- "savedAt": "2026-12-29T00:43:49.462Z"
+ "savedAt": "2026-12-29T00:47:34.803Z"
 }
