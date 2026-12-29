@@ -2,7 +2,7 @@
  "app": "safety-media",
  "schema": 1,
  "event": {
-  "updatedAt": 0,
+  "updatedAt": 1798512535074,
   "arriveBefore": 120,
   "travelFactor": 1.25,
   "operator": "Personal",
@@ -10,8 +10,8 @@
   "contacts": [
    {
     "role": "Jefe de seguridad",
-    "name": "",
-    "phone": ""
+    "name": "Mr. Mussano",
+    "phone": "35130207815"
    },
    {
     "role": "Jefe de prensa",
@@ -1023,5 +1023,5 @@
    "gpsOff": 139
   }
  },
- "savedAt": "2026-12-29T02:48:10.605Z"
+ "savedAt": "2026-12-29T02:48:55.225Z"
 }
