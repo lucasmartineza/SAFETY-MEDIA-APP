@@ -5,6 +5,7 @@
   "updatedAt": 1798512544452,
   "arriveBefore": 120,
   "travelFactor": 1.25,
+  "passDuration": 90,
   "operator": "Personal",
   "times": {},
   "contacts": [
@@ -1023,5 +1024,5 @@
    "gpsOff": 139
   }
  },
- "savedAt": "2026-12-29T02:49:40.357Z"
+ "savedAt": "2026-12-29T20:59:53.080Z"
 }
