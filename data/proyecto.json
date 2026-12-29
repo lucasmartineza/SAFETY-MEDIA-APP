@@ -1002,28 +1002,25 @@
    "visible": true,
    "deleted": false,
    "createdAt": 1798510875027,
-   "updatedAt": 1798510897251,
+   "updatedAt": 1798510984684,
    "srcKey": "0Y2A9169.jpg|4135646|1789134932000",
    "file": "0Y2A9169.jpg",
    "path": "data/fotos/my82xspb5bdbw.jpg",
    "coords": [
-    -64.63535,
-    -32.126825
+    -64.637149,
+    -32.131429
    ],
    "mm": null,
    "dir": null,
    "takenAt": "2026-09-11T13:55:32.000Z",
    "camera": "Canon Canon EOS R6",
-   "gps": [
-    -64.636774,
-    -32.126487
-   ],
-   "snapped": true,
+   "gps": null,
+   "snapped": false,
    "stage": "PE 2/5",
-   "km": 10.125,
-   "off": 10,
+   "km": 9.55,
+   "off": 15,
    "gpsOff": 139
   }
  },
- "savedAt": "2026-12-29T02:22:13.261Z"
+ "savedAt": "2026-12-29T02:23:43.484Z"
 }
