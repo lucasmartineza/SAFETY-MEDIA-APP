@@ -531,13 +531,13 @@
    "id": "my7we01r6yxbb",
    "type": "callout",
    "kind": "",
-   "title": "danger con calavera",
+   "title": "",
    "desc": "",
    "msg": "",
    "visible": true,
-   "deleted": false,
+   "deleted": true,
    "createdAt": 1798499873727,
-   "updatedAt": 1798499884640,
+   "updatedAt": 1798505271950,
    "coords": [
     -64.596696,
     -32.151749
@@ -946,5 +946,5 @@
    "off": 39
   }
  },
- "savedAt": "2026-12-29T00:47:34.803Z"
+ "savedAt": "2026-12-29T00:47:54.317Z"
 }
