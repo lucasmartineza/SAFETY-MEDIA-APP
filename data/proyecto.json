@@ -1022,7 +1022,31 @@
    "km": 9.55,
    "off": 15,
    "gpsOff": 139
+  },
+  "my96wv7ndpyyt": {
+   "id": "my96wv7ndpyyt",
+   "type": "media",
+   "kind": "",
+   "title": "MZ 1",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1798578016259,
+   "updatedAt": 1798578023100,
+   "coords": [
+    -64.405603,
+    -32.120634
+   ],
+   "radius": 300,
+   "mz": {},
+   "stage": "PE 1/3",
+   "km": 10.375,
+   "off": 20,
+   "gps": null,
+   "snapped": false,
+   "gpsOff": 5
   }
  },
- "savedAt": "2026-12-29T20:59:53.080Z"
+ "savedAt": "2026-12-29T21:00:37.751Z"
 }
