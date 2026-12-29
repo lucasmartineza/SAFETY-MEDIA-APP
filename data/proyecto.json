@@ -955,7 +955,7 @@
    "visible": true,
    "deleted": false,
    "createdAt": 1798507146900,
-   "updatedAt": 1798507146900,
+   "updatedAt": 1798507186924,
    "srcKey": "@lucasmartineza_-5674.jpg|13977479|1792951421000",
    "file": "@lucasmartineza_-5674.jpg",
    "path": "data/fotos/my80pw23efm8c.jpg",
@@ -963,8 +963,10 @@
    "mm": null,
    "dir": null,
    "takenAt": "2026-10-25T18:03:41.000Z",
-   "camera": "Canon Canon EOS R6"
+   "camera": "Canon Canon EOS R6",
+   "spot": "vado",
+   "rank": 4
   }
  },
- "savedAt": "2026-12-29T01:19:11.432Z"
+ "savedAt": "2026-12-29T01:19:51.093Z"
 }
