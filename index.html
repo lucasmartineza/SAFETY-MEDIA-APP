@@ -165,13 +165,16 @@ input[type=range]{width:100%;accent-color:var(--cyan)}
 <div id="load" class="glass">Cargando elevación…</div>
 
 <style>
-#cbtn{position:absolute;top:196px;right:10px;z-index:2;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;cursor:pointer;font-weight:600;min-height:44px}
+#cbtn{position:absolute;top:196px;right:10px;z-index:2;display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:999px;cursor:pointer;font-weight:600;min-height:48px;background:#1f9d55!important;border-color:#1f9d55!important;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.45)}
 #cbtn svg{width:18px;height:18px}
 #sheet{position:fixed;inset:0;z-index:5;display:none;place-items:center;background:rgba(0,0,0,.45);padding:16px}
 #sheet.on{display:grid}
 #sheet .box{width:min(440px,100%);max-height:90vh;overflow:auto;padding:18px}
 #sheet h2{font-size:20px;margin-bottom:4px}
 #sheet .sub{color:var(--mute);font-size:13px;margin-bottom:12px}
+.ct.row{cursor:pointer;border-radius:12px;padding:12px 8px;margin:0 -8px}.ct.row:hover{background:rgba(255,255,255,.06)}.ct.dis{opacity:.5;cursor:default}
+.grpbtn{display:flex;align-items:center;gap:12px;background:#1f9d55;color:#fff;text-decoration:none;border-radius:14px;padding:12px 14px;margin:6px 0 10px;font-weight:600;min-height:56px}
+.grpbtn.off{opacity:.45;pointer-events:none}.grpbtn small{display:block;font-weight:400;opacity:.85}
 .ct{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .ct .r{font-weight:600}.ct .n{color:var(--mute);font-size:13px}
 .ct .bt{grid-row:1/3;grid-column:2;display:flex;gap:6px}
@@ -182,15 +185,14 @@ input[type=range]{width:100%;accent-color:var(--cyan)}
 #sheet .x{float:right;background:none;border:0;font-size:26px;line-height:1;cursor:pointer;min-width:44px;min-height:44px;margin:-10px -10px 0 0}
 #sheet .opt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 8px;font-size:13.5px}
 </style>
-<button id="cbtn" class="glass" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>Contactos de la prueba</button>
+<button id="cbtn" class="glass" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>Responsables y WhatsApp</button>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
   <div class="box glass">
     <button class="x" id="shX" aria-label="Cerrar">×</button>
-    <h2 id="shT">Contactos de la prueba</h2>
-    <div class="sub">Escribí directo por WhatsApp o llamá. El mensaje sale con el tramo que estás mirando.</div>
+    <h2 id="shT">Responsables de la carrera</h2>
+    <div class="sub">Tocá un nombre para escribirle por WhatsApp. El mensaje sale con el tramo que estás mirando.</div>
     <div class="opt"><label for="tLoc">Incluir mi ubicación en el mensaje</label><input id="tLoc" class="tg" type="checkbox" checked></div>
     <div id="clist"></div>
-    <div class="note">Nombres y teléfonos a cargar desde tu app de trabajo.</div>
   </div>
 </div>
 
@@ -236,6 +238,7 @@ window.SMPDF=async function(A){
       .forEach(t=>{const L=doc.splitTextToSize(san('• '+t),W-2*M);doc.text(L,M,y);y+=L.length*4.6});
     y+=4;h2('Contactos de la prueba');
     (A.event.contacts||[]).forEach(c=>{if(!c.role&&!c.name&&!c.phone)return;doc.setFont('helvetica','bold');doc.text(san(c.role||''),M,y);doc.setFont('helvetica','normal');doc.text(san([c.name,c.phone&&('+'+String(c.phone).replace(/\D/g,''))].filter(Boolean).join(' · ')||'a confirmar'),M+55,y);y+=5.5});
+    if(A.event.group){doc.setFont('helvetica','bold');doc.text('Grupo Multimedia',M,y);doc.setFont('helvetica','normal');doc.setTextColor(...TEAL);doc.textWithLink(san(A.event.group),M+55,y,{url:A.event.group});doc.setTextColor(20);y+=5.5}
     doc.setFont('helvetica','bold');doc.text('Emergencias',M,y);doc.setFont('helvetica','normal');doc.text('Policía 911 · Ambulancia 107',M+55,y);y+=9;
     h2('Referencias del mapa');
     const leg=[['#2fd26b','Zona habilitada para prensa'],['#ff3b30','Zona prohibida'],['#ffcc00','Zona de precaución'],['#4fd1c1','Zona de estacionamiento'],['#9fe5dc','Acceso por camino alternativo'],['#2fd26b','Camino de ingreso'],['#ff3b30','Peligro / rescate'],['#ffffff','Punto de foto recomendado']];
@@ -637,10 +640,15 @@ $('tRoute').onchange=drawRoute;
 function openContacts(){
   const tramo=cur?`${cur.id}${cur.name!==cur.id?' ('+cur.name+')':''}`:'';
   const build=(c,loc)=>encodeURIComponent(`Hola${c.name?' '+c.name:''}, soy prensa acreditada del Rally. Te escribo desde ${tramo}.`+(loc?`\nMi ubicación: https://maps.google.com/?q=${loc[1].toFixed(6)},${loc[0].toFixed(6)}`:''));
-  const draw=loc=>{$('clist').innerHTML=EVENT.contacts.map(c=>{const ph=(c.phone||'').replace(/\D/g,'');const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-      return `<div class="ct"><div class="r">${esc(c.role)}</div><div class="bt"><a class="wa${ph?'':' off'}" href="${ph?'https://wa.me/'+ph+'?text='+build(c,loc):'#'}" target="_blank" rel="noopener">WhatsApp</a><a class="${ph?'':'off'}" href="${ph?'tel:+'+ph:'#'}">Llamar</a></div><div class="n">${c.name?esc(c.name):'Nombre a cargar'}${ph?' · +'+esc(ph):' · sin número'}</div></div>`}).join('')+
+  const esc0=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const grp=/^https:\/\/chat\.whatsapp\.com\//.test(EVENT.group||'')?EVENT.group:'';
+  const draw=loc=>{$('clist').innerHTML=`<a class="grpbtn${grp?'':' off'}" href="${grp?esc0(grp):'#'}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.8.1 4.8 1.9 5.5 4.9"/></svg><span>Grupo Multimedia en WhatsApp<small>${grp?'Tocá para entrar al grupo':'Link del grupo a cargar'}</small></span></a>`+EVENT.contacts.map(c=>{const ph=(c.phone||'').replace(/\D/g,'');const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+      if(!c.role&&!c.name&&!ph)return '';
+      return `<div class="ct row${ph?'':' dis'}" ${ph?`data-wa="https://wa.me/${ph}?text=${build(c,loc)}"`:''} role="link" tabindex="0"><div class="r">${esc(c.role)}</div><div class="bt"><a class="wa${ph?'':' off'}" href="${ph?'https://wa.me/'+ph+'?text='+build(c,loc):'#'}" target="_blank" rel="noopener">WhatsApp</a><a class="${ph?'':'off'}" href="${ph?'tel:+'+ph:'#'}">Llamar</a></div><div class="n">${c.name?esc(c.name):'Nombre a cargar'}${ph?' · +'+esc(ph):' · sin número'}</div></div>`}).join('')+
       `<div class="ct em"><div class="r">Emergencias</div><div class="bt"><a href="tel:911">911</a><a href="tel:107">107</a></div><div class="n">Policía 911 · Ambulancia 107</div></div>`};
   draw(null);$('sheet').classList.add('on');$('shX').focus();
+  $('clist').onclick=e=>{if(e.target.closest('a'))return;const row=e.target.closest('.ct.row[data-wa]');if(row)window.open(row.dataset.wa,'_blank','noopener')};
+  $('clist').onkeydown=e=>{const row=e.target.closest('.ct.row[data-wa]');if(row&&e.key==='Enter')window.open(row.dataset.wa,'_blank','noopener')};
   if($('tLoc').checked&&navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>draw([p.coords.longitude,p.coords.latitude]),()=>{},{timeout:8000,maximumAge:60000});
 }
 $('cbtn').onclick=openContacts;$('tLoc').onchange=openContacts;
@@ -662,6 +670,7 @@ async function loadData(){
   try{const r=await fetch('data/proyecto.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;DATA=await r.json()}catch(e){return}
   const E=DATA.event||{};if(E.arriveBefore!=null)EVENT.arriveBefore=E.arriveBefore;if(E.travelFactor)EVENT.travelFactor=E.travelFactor;
   if(Array.isArray(E.contacts)&&E.contacts.length)EVENT.contacts=E.contacts;
+  if(E.group)EVENT.group=E.group;
   drawData();drawSummary()}
 function lensFor(mm){if(!mm)return '';if(mm<=20)return 'ultra gran angular 14–24 mm';if(mm<=35)return 'gran angular 16–35 mm';if(mm<=70)return 'normal 24–70 mm';if(mm<=200)return 'tele 70–200 mm';if(mm<=400)return 'tele 100–400 mm';return 'súper tele 200–600 mm o más'}
 function sigTxt(g){if(!g)return '';if(g.ok===false)return 'Sin señal';const l=g.mbps<1||g.ms>900?'Mala':g.mbps<5?'Regular':'Buena';return l+' · '+String(g.mbps).replace('.',',')+' Mbps'}
@@ -714,9 +723,9 @@ function drawData(){
 async function pubPhoto(i){if(!i.path)return null;try{const r=await fetch(i.path);if(!r.ok)return null;const b=await r.blob(),u=URL.createObjectURL(b);
   const im=await new Promise((res,rej)=>{const x=new Image();x.onload=()=>res(x);x.onerror=rej;x.src=u});const k=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
   c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);return c.toDataURL('image/jpeg',0.82)}catch(e){return null}}
-window.SMVER('1.5','#panel .ver');
+window.SMVER('1.6','#panel .ver');
 $('pdfBtn').onclick=async()=>{const times=Object.assign({},(DATA&&DATA.event&&DATA.event.times)||{},TIMES);
-  await window.SMPDF({map,stages:STAGES,routes:ROUTES,service:EVENT.service,event:{arriveBefore:EVENT.arriveBefore,travelFactor:EVENT.travelFactor,contacts:EVENT.contacts,times},
+  await window.SMPDF({map,stages:STAGES,routes:ROUTES,service:EVENT.service,event:{arriveBefore:EVENT.arriveBefore,travelFactor:EVENT.travelFactor,contacts:EVENT.contacts,group:EVENT.group,times},
     items:dItems(),eventName:'Rally de Córdoba 2027',logo:document.querySelector('#codasur img')?.src,fileName:'Media-Safety-Book-Rally-de-Cordoba-2027',jspdfURL:window.JSPDF_URL,
     hideLayers:['sbeam','srays','sbarglow','sbar','allline','route','routecase'],
     describe:i=>{const d=i.type==='zone'?DZK[i.kind]:i.type==='line'?DL[i.kind]:i.type==='point'?DK[i.kind]:i.type==='photo'?{l:'Foto de referencia',c:'#ffffff'}:{l:'Llamador',c:'#9fe5dc'};return {tipo:(d&&d.l)||'',c:(d&&d.c)||'#ffffff',spot:SPOTL[i.spot],lens:lensFor(i.mm)}},
