@@ -442,7 +442,7 @@ window.SMNAV=function(map,opts){
 window.SMVER=function(cur,showIn){
   document.querySelectorAll(showIn).forEach(e=>e.textContent='v'+cur);
   if(!location.protocol.startsWith('http'))return;
-  const bar=document.createElement('div');bar.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:none;align-items:center;gap:12px;background:#0e8f84;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;font:600 14px Inter,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4);max-width:calc(100% - 24px)';
+  const bar=document.createElement('div');bar.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translateX(-50%);z-index:60;max-width:calc(100% - 20px);box-shadow:0 2px 0 #0D0D0D,0 8px 22px rgba(0,0,0,.25);border:2px solid #0D0D0D;display:none;align-items:center;gap:12px;background:#0D0D0D;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;font:600 14px Inter,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4);max-width:calc(100% - 24px)';
   bar.innerHTML='<span id="verTxt"></span><button style="border:0;border-radius:10px;padding:8px 12px;background:#fff;color:#063b36;font:600 14px Inter,system-ui;cursor:pointer;min-height:40px">Actualizar</button>';
   bar.querySelector('button').onclick=()=>{const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.href)};
   document.body.appendChild(bar);
@@ -1019,7 +1019,7 @@ map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-righ
 const NAV=window.SMNAV(map,{position:'top-right',stage:()=>cur,
   bounds:()=>{if(!cur)return ALLV?allBounds():null;let a=[180,90,-180,-90];cur.line.forEach(([x,y])=>{a=[Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)]});return [[a[0],a[1]],[a[2],a[3]]]},
   padding:()=>{const wide=innerWidth>700;return {top:wide?110:Math.round(innerHeight*0.45),bottom:wide?270:220,left:wide?450:50,right:wide?110:50}}});
-map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-right');
+map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-left');
 
 let mapOk,mapReady=new Promise(r=>mapOk=r);
 let ALLV=false,DET_AT=false;const DETZ=12.5;
@@ -1371,7 +1371,7 @@ function drawData(){
 async function pubPhoto(i){if(!i.path)return null;try{const r=await fetch(i.path);if(!r.ok)return null;const b=await r.blob(),u=URL.createObjectURL(b);
   const im=await new Promise((res,rej)=>{const x=new Image();x.onload=()=>res(x);x.onerror=rej;x.src=u});const k=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
   c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);return c.toDataURL('image/jpeg',0.82)}catch(e){return null}}
-window.SMVER('3.2','#panel .ver');
+window.SMVER('3.3','#panel .ver');
 /* ---- barra compacta, panel a pedido, botones Sol y Perfil ---- */
 let SUN_ON=true;
 try{if(localStorage.getItem('sma-panel')==='1'&&innerWidth>700)document.body.classList.add('panelOpen');if(localStorage.getItem('sma-sun')==='0'){SUN_ON=false;document.body.classList.add('sunOff')}if(localStorage.getItem('sma-prof')==='1')document.body.classList.add('profOn')}catch(e){}
@@ -1715,8 +1715,14 @@ async function selectAll(){await mapReady;ALLV=true;cur=null;document.body.class
   map.getSource('stage').setData({type:'FeatureCollection',features:[]});map.getSource('route').setData({type:'FeatureCollection',features:[]});
   vis(['sbeam','srays','sbarglow','sbar'],false);$('tbMarks').innerHTML='';
   drawAllStages();drawData();drawPlusMarkers();drawLive();loadWx();drawAllSummary();
-  const b=allBounds(),wide=innerWidth>700,top=($('mini').offsetParent?$('mini').getBoundingClientRect().bottom:20)+20;
-  map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:{top,bottom:wide?90:110,left:wide&&document.body.classList.contains('panelOpen')?380:40,right:wide?80:40},pitch:0,bearing:0,duration:900})}
+  allMoved=false;fitAll(900)}
+let allMoved=false;
+function fitAll(dur){if(!ALLV)return;const b=allBounds(),wide=innerWidth>700,top=($('mini').offsetParent?$('mini').getBoundingClientRect().bottom:20)+24;
+  const right=wide?90:76,left=wide&&document.body.classList.contains('panelOpen')?380:24,bottom=wide?60:96;
+  map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:{top,bottom,left,right},pitch:0,bearing:0,duration:dur??0})}
+map.on('dragstart',e=>{if(e.originalEvent)allMoved=true});map.on('zoomstart',e=>{if(e.originalEvent)allMoved=true});
+/* si la barra de arriba cambia de alto (llegan datos, avisos), se vuelve a encuadrar la carrera mientras no hayas movido el mapa */
+try{new ResizeObserver(()=>{if(ALLV&&!allMoved)fitAll(300)}).observe($('mini'))}catch(e){}
 function drawAllSummary(){const D=dItems(),MZ=D.filter(i=>i.type==='media'&&i.coords);const tot=STAGES.reduce((a,s)=>a+s.len,0);
   $('miniSum').innerHTML=`<b>${T('Carrera completa')}</b> · ${STAGES.length} ${T('tramos')} · ${tot.toFixed(1).replace('.',',')} km · ${MZ.length} Media Zones <div class="mzrow">${MZ.sort((a,b)=>STAGES.findIndex(s=>s.id===a.stage)-STAGES.findIndex(s=>s.id===b.stage)||(a.km??0)-(b.km??0)).map(z=>`<button class="mzc" data-mz="${escH(z.id)}">${FLAGH}${escH(z.title||'MZ')}<small>${escH(z.stage||'')}</small></button>`).join('')}</div>
     <div style="margin-top:3px">${T('Acercate a un tramo o elegilo en la lista para ver toda su información.')}</div>`;
@@ -1791,6 +1797,56 @@ body.clean.gpsOn #cleanOff{display:none}
 
 /* firma */
 document.body.insertAdjacentHTML('beforeend','<a id="tmsig" href="https://tapirmediacontent.com" target="_blank" rel="noopener">powered by <b>tapirmedia</b></a>');
+
+/* =====================================================================
+   NADA ENCIMADO: en la vista general cada tramo muestra cuántas Media Zones tiene
+   y las Media Zones aparecen al acercarse; etiquetas y puntos se acomodan para
+   no taparse entre sí ni quedar debajo de los paneles
+   ===================================================================== */
+const MZZ=10.5;
+const uiRects=()=>['mini','panel','tbar','prof','cbtn','sos','tmsig','live'].map(id=>$(id)).concat([...document.querySelectorAll('.maplibregl-ctrl-top-right,.maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right,.maplibregl-popup')])
+  .filter(e=>e&&e.offsetParent!==null&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden').map(e=>{const r=e.getBoundingClientRect();return {x1:r.left-4,y1:r.top-4,x2:r.right+4,y2:r.bottom+4}}).filter(r=>r.x2>r.x1);
+const hit=(a,b)=>a.x1<b.x2&&a.x2>b.x1&&a.y1<b.y2&&a.y2>b.y1;
+let dcl=0;
+function declutter(){cancelAnimationFrame(dcl);dcl=requestAnimationFrame(declutterNow)}
+function declutterNow(){if(!map||!map.getCanvas)return;const z=map.getZoom(),over=ALLV&&z<MZZ,cv=map.getContainer().getBoundingClientRect();
+  const placed=[],ui=uiRects(),mzIds=new Set(Object.keys(mzMarkers||{}));
+  const fits=b=>b.x1>=cv.left+2&&b.x2<=cv.right-2&&b.y1>=cv.top+2&&b.y2<=cv.bottom-2&&!placed.some(p=>hit(p,b))&&!ui.some(r=>hit(r,b));
+  /* 1 · etiquetas de tramo (solo en "Ver todos") */
+  const MZn={};dItems().forEach(i=>{if(i.type==='media'&&i.stage)MZn[i.stage]=(MZn[i.stage]||0)+1});
+  stLabels.forEach(m=>{const e=m.getElement(),id=e.dataset.st;if(!id)return;const n=MZn[id]||0;
+    const h=`${escH(id)}${over&&n?`<span class="mzn">${FLAGH}${n}</span>`:`<small>${(STAGES.find(s=>s.id===id).len).toFixed(1).replace('.',',')} km</small>`}`;if(e.innerHTML!==h)e.innerHTML=h;e.style.display=''});
+  const lab=stLabels.map(m=>{const e=m.getElement();return {m,e,w:e.offsetWidth,h:e.offsetHeight,p:map.project(m.getLngLat())}});
+  for(const L of lab){if(!ALLV||(!over&&z>=MZZ+1.5)){L.e.style.display='none';continue}
+    const C=[[0,-8],[0,L.h+16],[L.w/2+14,L.h/2+4],[-L.w/2-14,L.h/2+4],[L.w/2+14,-8],[-L.w/2-14,-8],[L.w/2+14,L.h+16],[-L.w/2-14,L.h+16],[0,-L.h-16],[0,2*L.h+24],[L.w+20,L.h/2+4],[-L.w-20,L.h/2+4]];let ok=false;
+    for(const [ox,oy] of C){const b={x1:cv.left+L.p.x+ox-L.w/2,x2:cv.left+L.p.x+ox+L.w/2,y1:cv.top+L.p.y+oy-L.h,y2:cv.top+L.p.y+oy};if(fits(b)){L.m.setOffset([ox,oy]);placed.push(b);ok=true;break}}
+    L.e.style.display=ok?'':'none'}
+  /* 2 · Media Zones */
+  const mz=Object.entries(mzMarkers||{}).map(([id,m])=>{const e=m.getElement();e.style.display='';return {m,e,w:e.offsetWidth,h:e.offsetHeight,p:map.project(m.getLngLat())}});
+  for(const M of mz){if(over){M.e.style.display='none';continue}
+    const C=[[-3,0],[-(M.w-3),0],[-3,M.h+6],[-(M.w-3),M.h+6]];let ok=false;
+    for(const [ox,oy] of C){const b={x1:cv.left+M.p.x+ox,x2:cv.left+M.p.x+ox+M.w,y1:cv.top+M.p.y+oy-M.h,y2:cv.top+M.p.y+oy};if(fits(b)||(!ui.some(r=>hit(r,b))&&!placed.some(p=>hit(p,b)))){M.m.setOffset([ox,oy]);placed.push(b);ok=true;break}}
+    M.e.style.display=ok?'':'none'}
+  /* 3 · el resto de los puntos: si se tapan, queda el más importante (se ven todos al acercarse) */
+  const rest=(dMarkers||[]).filter(m=>!Object.values(mzMarkers||{}).includes(m)).map(m=>{const e=m.getElement();e.style.display='';return {m,e,w:e.offsetWidth||32,h:e.offsetHeight||32,p:map.project(m.getLngLat()),pr:e.querySelector('span[style*="position:absolute"]')?0:e.style.backgroundImage?2:1}}).sort((a,b)=>a.pr-b.pr);
+  for(const R of rest){const b={x1:cv.left+R.p.x-R.w/2,x2:cv.left+R.p.x+R.w/2,y1:cv.top+R.p.y-R.h/2,y2:cv.top+R.p.y+R.h/2};
+    if(placed.some(p=>hit(p,b))){R.e.style.display='none';continue}placed.push(b)}}
+map.on('moveend',declutter);map.on('resize',declutter);
+{const _dd=drawData;drawData=function(){_dd.apply(this,arguments);declutter()}}
+{const _da=drawAllStages;drawAllStages=function(){_da.apply(this,arguments);stLabels.forEach((m,k)=>{const e=m.getElement();e.dataset.st=STAGES[k].id});declutter()}}
+new MutationObserver(declutter).observe(document.body,{attributes:true,attributeFilter:['class']});
+document.head.insertAdjacentHTML('beforeend',`<style>.stlab .mzn{display:inline-flex;align-items:center;gap:3px;margin-left:6px;background:#00A4AA;color:#0D0D0D;border-radius:5px;padding:0 5px;font-weight:900}.stlab .mzn svg{width:12px;height:12px}</style>`);
+/* atribución del mapa: cerrada (se abre con la "i") */
+{const shut=()=>document.querySelectorAll('.maplibregl-ctrl-attrib.maplibregl-compact-show').forEach(a=>a.classList.remove('maplibregl-compact-show'));map.once('idle',shut);setTimeout(shut,2500)}
+/* abajo, cada cosa en su fila: barra de horas → perfil → escala y créditos del mapa */
+function layoutBottom(){const vis=e=>e&&getComputedStyle(e).display!=='none';const mob=innerWidth<=700;let base=mob?28:34;
+  const tb=$('tbar'),pf=$('prof');if(vis(tb))base=Math.round(innerHeight-tb.getBoundingClientRect().top+8);
+  if(vis(pf)){pf.style.setProperty('bottom',base+'px','important');base+=pf.offsetHeight+8}
+  document.querySelectorAll('.maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right').forEach(c=>c.style.setProperty('bottom',base+'px','important'))}
+{let lb=0;const q=()=>{cancelAnimationFrame(lb);lb=requestAnimationFrame(layoutBottom)};addEventListener('resize',q);new MutationObserver(q).observe(document.body,{attributes:true,attributeFilter:['class']});
+  try{const ro=new ResizeObserver(q);ro.observe($('tbar'));ro.observe($('prof'))}catch(e){}setTimeout(q,500)}
+/* en el celular, al mostrar el perfil la barra de arriba se achica para que entre todo */
+{const _sp=setProf;setProf=function(on){_sp(on);if(on&&innerWidth<=700&&!$('mini').classList.contains('min'))$('miniMin').click()}}
 
 }
 </script>
@@ -1980,6 +2036,20 @@ html body #cbtn span{display:none!important}
 html body #cbtn b{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--orange);color:var(--ink);border:2px solid var(--edge);display:grid;place-items:center;font:900 15px/1 Archivo,Inter,sans-serif}
 html body #tbar{right:88px!important}
 @media(max-width:700px){html body #tbar{right:80px!important}}
+
+/* escala: abajo a la izquierda, por encima de la barra de horas; en el celular no hace falta */
+html body .maplibregl-ctrl-bottom-left{bottom:150px}
+html body.allv .maplibregl-ctrl-bottom-left,html body.sunOff .maplibregl-ctrl-bottom-left{bottom:30px}
+html body.profOn:not(.allv):not(.sunOff) .maplibregl-ctrl-bottom-left{bottom:270px}
+@media(max-width:700px){html body .maplibregl-ctrl-scale{display:none}}
+.maplibregl-ctrl-bottom-right{right:84px!important}
+html body #prof{right:88px!important}
+html body.panelOpen .maplibregl-ctrl-bottom-left{left:352px}
+@media(max-width:700px){
+  html body #prof{right:80px!important;left:8px!important}
+  html body.panelOpen .maplibregl-ctrl-top-right,html body.panelOpen .maplibregl-ctrl-bottom-left,html body.panelOpen .maplibregl-ctrl-bottom-right,html body.panelOpen #tmsig{display:none!important}
+  html body.panelOpen .maplibregl-ctrl-bottom-left{left:0}
+}
 </style>
 </body>
 </html>
