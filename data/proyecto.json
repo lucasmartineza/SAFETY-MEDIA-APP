@@ -1400,9 +1400,36 @@
    "stage": "PE 1/4",
    "km": 8.075,
    "off": 16
+  },
+  "myab82kagujlt": {
+   "id": "myab82kagujlt",
+   "type": "media",
+   "kind": "",
+   "title": "MZ 2",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1798645723642,
+   "updatedAt": 1798645723646,
+   "coords": [
+    -64.394812,
+    -32.118048
+   ],
+   "radius": 300,
+   "mz": {},
+   "stage": "PE 1/4",
+   "km": 9.225,
+   "off": 8,
+   "gps": [
+    -64.394812,
+    -32.118054
+   ],
+   "snapped": true,
+   "gpsOff": 1
   }
  },
- "savedAt": "2026-12-30T12:48:54.500Z",
+ "savedAt": "2026-12-30T15:49:06.873Z",
  "press": {
   "updatedAt": 0,
   "guide": {
