@@ -637,9 +637,9 @@
    "desc": "",
    "msg": "",
    "visible": true,
-   "deleted": false,
+   "deleted": true,
    "createdAt": 1797608688279,
-   "updatedAt": 1797608689447,
+   "updatedAt": 1798646713099,
    "coords": [
     -64.39599,
     -31.63262
@@ -665,9 +665,9 @@
    "desc": "Te grabo lo que yo quiera leerme.",
    "msg": "",
    "visible": true,
-   "deleted": false,
+   "deleted": true,
    "createdAt": 1797608694763,
-   "updatedAt": 1797608702349,
+   "updatedAt": 1798646710054,
    "coords": [
     -64.395929,
     -31.63251
@@ -692,9 +692,9 @@
    "desc": "",
    "msg": "",
    "visible": true,
-   "deleted": false,
+   "deleted": true,
    "createdAt": 1797608738116,
-   "updatedAt": 1797608738117,
+   "updatedAt": 1798646707045,
    "srcKey": "image.jpg|3165508|1797608738000",
    "file": "image.jpg",
    "path": "data/fotos/mxt5tveqgvv70.jpg",
@@ -718,9 +718,9 @@
    "desc": "",
    "msg": "",
    "visible": true,
-   "deleted": false,
+   "deleted": true,
    "createdAt": 1797608753584,
-   "updatedAt": 1797608754144,
+   "updatedAt": 1798646703612,
    "coords": [
     -64.395925,
     -31.632506
@@ -746,9 +746,9 @@
    "desc": "",
    "msg": "",
    "visible": true,
-   "deleted": false,
+   "deleted": true,
    "createdAt": 1797608756935,
-   "updatedAt": 1797608757453,
+   "updatedAt": 1798646695703,
    "coords": [
     -64.395926,
     -31.632505
@@ -774,9 +774,9 @@
    "desc": "",
    "msg": "",
    "visible": true,
-   "deleted": false,
+   "deleted": true,
    "createdAt": 1797608763226,
-   "updatedAt": 1797608763226,
+   "updatedAt": 1798646691712,
    "srcKey": "image.jpg|2926698|1797608763000",
    "file": "image.jpg",
    "path": "data/fotos/mxt5ues5zq1pa.jpg",
@@ -1916,7 +1916,7 @@
    "gpsOff": 16
   }
  },
- "savedAt": "2026-12-30T15:54:16.489Z",
+ "savedAt": "2026-12-30T16:05:16.131Z",
  "press": {
   "updatedAt": 0,
   "guide": {
