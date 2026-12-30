@@ -1725,9 +1725,117 @@
    ],
    "snapped": true,
    "gpsOff": 4
+  },
+  "myabdka84oskk": {
+   "id": "myabdka84oskk",
+   "type": "media",
+   "kind": "",
+   "title": "MZ 13",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1798645979888,
+   "updatedAt": 1798645979890,
+   "coords": [
+    -64.296128,
+    -30.924955
+   ],
+   "radius": 300,
+   "mz": {},
+   "stage": "PE 7",
+   "km": 24.475,
+   "off": 4,
+   "gps": [
+    -64.295967,
+    -30.924864
+   ],
+   "snapped": true,
+   "gpsOff": 18
+  },
+  "myabdvaifc28s": {
+   "id": "myabdvaifc28s",
+   "type": "media",
+   "kind": "",
+   "title": "MZ 14",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1798645994154,
+   "updatedAt": 1798645994156,
+   "coords": [
+    -64.296564,
+    -30.855119
+   ],
+   "radius": 300,
+   "mz": {},
+   "stage": "PE 7",
+   "km": 7.2,
+   "off": 5,
+   "gps": [
+    -64.296613,
+    -30.85515
+   ],
+   "snapped": true,
+   "gpsOff": 6
+  },
+  "myabe3g0wpiuv": {
+   "id": "myabe3g0wpiuv",
+   "type": "media",
+   "kind": "",
+   "title": "MZ 15",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1798646004720,
+   "updatedAt": 1798646004723,
+   "coords": [
+    -64.372792,
+    -30.941162
+   ],
+   "radius": 300,
+   "mz": {},
+   "stage": "PE 8",
+   "km": 4.775,
+   "off": 1,
+   "gps": [
+    -64.373002,
+    -30.941178
+   ],
+   "snapped": true,
+   "gpsOff": 20
+  },
+  "myabec3gv3j3y": {
+   "id": "myabec3gv3j3y",
+   "type": "media",
+   "kind": "",
+   "title": "MZ 16",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1798646015932,
+   "updatedAt": 1798646015935,
+   "coords": [
+    -64.414646,
+    -30.94941
+   ],
+   "radius": 300,
+   "mz": {},
+   "stage": "PE 8",
+   "km": 11.1,
+   "off": 6,
+   "gps": [
+    -64.414318,
+    -30.949609
+   ],
+   "snapped": true,
+   "gpsOff": 38
   }
  },
- "savedAt": "2026-12-30T15:52:52.220Z",
+ "savedAt": "2026-12-30T15:53:37.251Z",
  "press": {
   "updatedAt": 0,
   "guide": {
