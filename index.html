@@ -1094,7 +1094,7 @@ async function select(id){
   endMarkers=[new maplibregl.Marker({element:el('<span>L</span>','flag start')}).setLngLat(cur.start).addTo(map),
               new maplibregl.Marker({element:el('<span>F</span>','flag fin')}).setLngLat(cur.finish).addTo(map)];
   drawStage();drawSummary();drawRoute();
-  if(!cur.loaded){$('load').style.display='block';await loadArea(cur,6500);cur.loaded=true;$('load').style.display='none'}
+  if(!cur.loaded){const my=cur;$('load').style.display='block';try{await loadArea(my,6500);my.loaded=true}catch(e){}finally{$('load').style.display='none'}if(cur!==my||ALLV)return}
   vis(['sbeam','srays','sbarglow','sbar'],SUN_ON&&$('tSun').checked);drawAllStages();drawData();
   updateSun();plusOnSelect();
 }
@@ -1286,7 +1286,7 @@ function mzHTML(z){const st=STAGES.find(s=>s.id===z.stage),ins=mzInside(z),extra
   const ph=ins.filter(x=>x.type==='photo'&&x.path).slice(0,4);if(ph.length)h+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px">${ph.map(x=>`<img src="${escH(x.path)}" alt="" style="width:100%;border-radius:6px;aspect-ratio:4/3;object-fit:cover">`).join('')}</div>`;
   h+=acHTML(z);
   h+=goHTML(z.coords,z.title||'Media Zone');
-  h+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px"><button data-plan-to="${escH(z.id)}" style="border:0;border-radius:10px;background:#00A4AA;color:#032b27;font-weight:700;padding:9px;cursor:pointer">Cómo llegar</button><button data-plan-from="${escH(z.id)}" style="border:1px solid #7fe8da;border-radius:10px;background:transparent;color:#fff;font-weight:600;padding:9px;cursor:pointer">Ir desde acá a…</button></div>`;
+  h+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px"><button data-plan-to="${escH(z.id)}" style="border:0;border-radius:10px;background:#00A4AA;color:#032b27;font-weight:700;padding:9px;cursor:pointer">Cómo llegar</button><button data-plan-from="${escH(z.id)}" style="border:2px solid #0D0D0D;border-radius:10px;background:#fff;color:#0D0D0D;font-weight:800;padding:9px;cursor:pointer">Ir desde acá a…</button></div>`;
   return h}
 let mzMarkers={};
 function openMZ(id){const z=DATA&&DATA.items[id];if(!z)return;if(z.stage&&cur&&z.stage!==cur.id)select(z.stage);map.easeTo({center:z.coords,zoom:Math.max(map.getZoom(),14.5),duration:700});setTimeout(()=>{const m=mzMarkers[id];if(m&&!m.getPopup().isOpen())m.togglePopup()},750)}
@@ -1366,7 +1366,7 @@ function drawData(){
 async function pubPhoto(i){if(!i.path)return null;try{const r=await fetch(i.path);if(!r.ok)return null;const b=await r.blob(),u=URL.createObjectURL(b);
   const im=await new Promise((res,rej)=>{const x=new Image();x.onload=()=>res(x);x.onerror=rej;x.src=u});const k=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
   c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);return c.toDataURL('image/jpeg',0.82)}catch(e){return null}}
-window.SMVER('3.0','#panel .ver');
+window.SMVER('3.1','#panel .ver');
 /* ---- barra compacta, panel a pedido, botones Sol y Perfil ---- */
 let SUN_ON=true;
 try{if(localStorage.getItem('sma-panel')==='1'&&innerWidth>700)document.body.classList.add('panelOpen');if(localStorage.getItem('sma-sun')==='0'){SUN_ON=false;document.body.classList.add('sunOff')}if(localStorage.getItem('sma-prof')==='1')document.body.classList.add('profOn')}catch(e){}
@@ -1703,7 +1703,7 @@ function drawAllStages(){if(!map.getSource('allst')){map.addSource('allst',{type
   stLabels.forEach(m=>m.remove());stLabels=[];
   if(ALLV)STAGES.forEach(s=>{const e=el('','stlab');e.innerHTML=`${escH(s.id)}<small>${s.len.toFixed(1).replace('.',',')} km</small>`;e.onclick=ev=>{ev.stopPropagation();select(s.id)};
     stLabels.push(new maplibregl.Marker({element:e,anchor:'bottom',offset:[0,-6]}).setLngLat(s.pts[Math.floor(s.pts.length/2)].p).addTo(map))})}
-async function selectAll(){await mapReady;ALLV=true;cur=null;document.body.classList.add('allv');closeX();
+async function selectAll(){await mapReady;ALLV=true;cur=null;document.body.classList.add('allv');closeX();$('load').style.display='none';
   $('miniStage').value='ALL';document.querySelectorAll('#stages button').forEach(b=>b.classList.toggle('on',b.dataset.id==='ALL'));
   $('stinfo').innerHTML=`<b>${T('Carrera completa')}</b> — ${STAGES.length} ${T('tramos')}`;
   endMarkers.forEach(m=>m.remove());endMarkers=[];
@@ -1713,7 +1713,7 @@ async function selectAll(){await mapReady;ALLV=true;cur=null;document.body.class
   const b=allBounds(),wide=innerWidth>700,top=($('mini').offsetParent?$('mini').getBoundingClientRect().bottom:20)+20;
   map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:{top,bottom:wide?90:110,left:wide&&document.body.classList.contains('panelOpen')?380:40,right:wide?80:40},pitch:0,bearing:0,duration:900})}
 function drawAllSummary(){const D=dItems(),MZ=D.filter(i=>i.type==='media'&&i.coords);const tot=STAGES.reduce((a,s)=>a+s.len,0);
-  $('miniSum').innerHTML=`<b>${T('Carrera completa')}</b> · ${STAGES.length} ${T('tramos')} · ${tot.toFixed(1).replace('.',',')} km · ${MZ.length} Media Zones ${MZ.sort((a,b)=>STAGES.findIndex(s=>s.id===a.stage)-STAGES.findIndex(s=>s.id===b.stage)||(a.km??0)-(b.km??0)).map(z=>`<button class="mzc" data-mz="${escH(z.id)}">${FLAGH}${escH(z.title||'MZ')}<small>${escH(z.stage||'')}</small></button>`).join('')}
+  $('miniSum').innerHTML=`<b>${T('Carrera completa')}</b> · ${STAGES.length} ${T('tramos')} · ${tot.toFixed(1).replace('.',',')} km · ${MZ.length} Media Zones <div class="mzrow">${MZ.sort((a,b)=>STAGES.findIndex(s=>s.id===a.stage)-STAGES.findIndex(s=>s.id===b.stage)||(a.km??0)-(b.km??0)).map(z=>`<button class="mzc" data-mz="${escH(z.id)}">${FLAGH}${escH(z.title||'MZ')}<small>${escH(z.stage||'')}</small></button>`).join('')}</div>
     <div style="margin-top:3px">${T('Acercate a un tramo o elegilo en la lista para ver toda su información.')}</div>`;
   $('sum').innerHTML=STAGES.map(s=>{const n=MZ.filter(z=>z.stage===s.id).length,r=ROUTES.meta[s.id];
     return `<div class="allrow" data-st="${escH(s.id)}"><b>${escH(s.id)}</b><span>${escH(s.name)}<br><span style="color:var(--mute);font-size:12px">${s.len.toFixed(1).replace('.',',')} km${r?' · '+String(r.km).replace('.',',')+' km '+T('desde asistencia'):''}</span></span><span style="color:var(--cyan-ink);font-weight:600;font-size:12.5px">${n?n+' MZ':''}</span></div>`}).join('');
@@ -1963,6 +1963,10 @@ html body.sunOff #prof{bottom:34px!important}
 #panel .plogo{background:#0D0D0D;padding:6px 9px;border-radius:8px;box-sizing:content-box}
 /* en el celular el zoom y la brújula se hacen con los dedos: menos botones apilados */
 @media(max-width:700px){.maplibregl-ctrl-top-right .maplibregl-ctrl-zoom-in,.maplibregl-ctrl-top-right .maplibregl-ctrl-zoom-out,.maplibregl-ctrl-top-right .maplibregl-ctrl-compass{display:none!important}}
+
+html body.allv #prof,html body.allv.profOn #prof,html body.allv #tbar{display:none!important}
+#miniSum .mzrow{display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;padding:4px 0 6px;margin-top:4px;scrollbar-width:thin}
+#miniSum .mzrow .mzc{flex:none;margin:0!important}
 </style>
 </body>
 </html>
