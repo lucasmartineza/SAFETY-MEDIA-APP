@@ -40,15 +40,15 @@ button,select,input{font:inherit;color:inherit}
 .sec h2{font-size:13px;color:var(--mute);font-weight:500;margin-bottom:8px}
 #stages{display:flex;flex-wrap:wrap;gap:6px}
 #stages button{border:1px solid var(--line);background:var(--fill);border-radius:999px;padding:7px 11px;cursor:pointer;min-height:36px}
-#stages button.on{background:var(--ink);color:#111;border-color:var(--ink)}
+#stages button.on{background:var(--inkbg);color:#111;border-color:var(--ink)}
 #stinfo{margin-top:10px;font-size:13px;color:var(--mute)}
 #stinfo b{color:var(--ink);font-weight:600}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0}
 .tg{appearance:none;width:42px;height:24px;border-radius:999px;background:var(--fill2);position:relative;cursor:pointer;flex:none}
-.tg::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--card);transition:.15s}
 .tg:checked{background:var(--cyan)}.tg:checked::after{left:21px}
 .tg:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-input[type=date]{background:var(--fill);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:16px;color-scheme:light}
+input[type=date]{background:var(--fill);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:16px;color-scheme:dark}
 input[type=range]{width:100%;accent-color:var(--cyan)}
 #sunbox{display:grid;grid-template-columns:74px 1fr;gap:12px;align-items:center;margin-top:8px}
 #compass{width:74px;height:74px}
@@ -68,7 +68,7 @@ input[type=range]{width:100%;accent-color:var(--cyan)}
 .kpi span{font-size:11.5px;color:var(--mute);line-height:1.25;display:block;margin-top:2px}
 .pass{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:8px;background:rgba(31,181,165,.09);border:1px solid rgba(31,181,165,.35);border-radius:12px;padding:8px 10px}
 .pass label{font-weight:600;font-size:13px}
-.pass input{background:var(--fill);border:1px solid var(--line);border-radius:9px;padding:5px 6px;font-size:16px;color-scheme:light;width:7.6em}
+.pass input{background:var(--fill);border:1px solid var(--line);border-radius:9px;padding:5px 6px;font-size:16px;color-scheme:dark;width:7.6em}
 .pass .out{text-align:end;font-size:12.5px;color:var(--mute);line-height:1.25}
 .pass .out b{display:block;color:var(--ink);font:600 18px/1.1 'Space Grotesk',Inter,sans-serif}
 .note{font-size:11.5px;color:var(--mute);margin-top:10px}
@@ -149,7 +149,7 @@ input[type=range]{width:100%;accent-color:var(--cyan)}
       <span><i class="sw" style="background:var(--warn)"></i>Precaución</span>
       <span><i class="sw" style="background:#ffb000"></i>Tramo al sol</span>
       <span><i class="sw" style="background:#1d7a73"></i>Tramo en sombra</span>
-      <span><i class="sw" style="background:#fff"></i>Tramo (sin cálculo)</span>
+      <span><i class="sw" style="background:var(--card)"></i>Tramo (sin cálculo)</span>
       <span><i class="sw" style="background:linear-gradient(90deg,#ffd36b,rgba(255,211,107,0))"></i>Luz del sol</span>
       <span><i class="sw" style="background:repeating-linear-gradient(90deg,#00A4AA 0 5px,transparent 5px 8px)"></i>Ruta desde asistencia</span>
     </div>
@@ -222,7 +222,7 @@ input[type=range]{width:100%;accent-color:var(--cyan)}
 #plan .box{width:min(460px,100%);max-height:92vh;overflow:auto;padding:18px}
 #plan h2{font-size:20px;margin-bottom:4px}#plan .x{float:right;background:none;border:0;font-size:26px;line-height:1;cursor:pointer;min-width:44px;min-height:44px;margin:-10px -10px 0 0;color:inherit}
 #plan label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
-#plan select{width:100%;background:var(--fill);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:16px;color-scheme:light;color:var(--ink)}
+#plan select{width:100%;background:var(--fill);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:16px;color-scheme:dark;color:var(--ink)}
 #plan .go{width:100%;margin-top:14px;min-height:48px;border-radius:12px;border:0;background:var(--cyan);color:#032b27;font-weight:700;font-size:15px;cursor:pointer}
 #planOut{margin-top:14px}
 .pv{border-radius:12px;padding:12px;margin-top:8px;font-size:13.5px;line-height:1.45}.pv b{font-size:15px}
@@ -370,7 +370,7 @@ window.SMPDF=async function(A){
       if(rows.length){y+=2;doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(...TEAL);doc.text('Detalle',M,y);y+=6;doc.setTextColor(20);doc.setFontSize(9.5)}
       for(const i of rows){
         const d=A.describe(i),ext=[];
-        if(i.spot)ext.push(d.spot||'');if(i.rank)ext.push('Ranking '+i.rank+'/5');
+        if(d.spot)ext.push(d.spot);if(i.rank)ext.push('Ranking '+i.rank+'/5');
         if(i.mm)ext.push(`${i.mm} mm full frame (APS-C ${Math.round(i.mm/1.5)}/${Math.round(i.mm/1.6)} mm) · ${d.lens||''}`);
         if(i.signal)ext.push('Señal '+(i.signal.operator||'')+': '+(i.signal.ok===false?'sin señal':(i.signal.mbps<1||i.signal.ms>900?'mala':i.signal.mbps<5?'regular':'buena')+' ('+String(i.signal.mbps).replace('.',',')+' Mbps)'));
         if(i.access&&i.access.txt)ext.push('Acceso: '+i.access.txt);
@@ -393,7 +393,7 @@ window.SMPDF=async function(A){
           const dim=await new Promise(r=>{const im=new Image();im.onload=()=>r({w:im.naturalWidth,h:im.naturalHeight});im.onerror=()=>r(null);im.src=u});if(!dim)continue;
           const ih=cw*dim.h/dim.w;if(y+ih+10>H-14){newPage();y=16;col=0}
           const x=M+col*(cw+6);doc.addImage(u,'JPEG',x,y,cw,ih);const d=A.describe(i);
-          doc.text(doc.splitTextToSize(san(`${NUM.get(i.id)?NUM.get(i.id)+'. ':''}${i.km!=null?'km '+km(i.km)+' · ':''}${i.mm?i.mm+' mm FF · '+(d.lens||''):''}${i.spot?' · '+d.spot:''}${i.rank?' · '+i.rank+'/5':''}`),cw),x,y+ih+4);
+          doc.text(doc.splitTextToSize(san(`${NUM.get(i.id)?NUM.get(i.id)+'. ':''}${i.km!=null?'km '+km(i.km)+' · ':''}${i.mm?i.mm+' mm FF · '+(d.lens||''):''}${d.spot?' · '+d.spot:''}${i.rank?' · '+i.rank+'/5':''}`),cw),x,y+ih+4);
           if(col===1){y+=ih+11;col=0}else col=1}
         if(col===1)y+=0}
     }
@@ -432,7 +432,7 @@ window.SMNAV=function(map,opts){
     along(){const s=opts.stage&&opts.stage();if(!s)return 0;const a=s.line[0],b=s.line[s.line.length-1],R=Math.PI/180;
       return (Math.atan2((b[0]-a[0])*Math.cos(a[1]*R),b[1]-a[1])/R+360)%360}};
   class Ctl{onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group';
-      d.innerHTML='<button type="button" title="Centrar el tramo" aria-label="Centrar el tramo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#0D0D0D" stroke-width="2" style="display:block;margin:auto"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="#0D0D0D"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>';
+      d.innerHTML='<button type="button" title="Centrar el tramo" aria-label="Centrar el tramo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#F4F7F7" stroke-width="2" style="display:block;margin:auto"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="#F4F7F7"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>';
       d.querySelector('button').onclick=()=>api.center();return d}onRemove(){}}
   map.addControl(new Ctl(),opts.position||'top-right');
   return api};
@@ -442,8 +442,8 @@ window.SMNAV=function(map,opts){
 window.SMVER=function(cur,showIn){
   document.querySelectorAll(showIn).forEach(e=>e.textContent='v'+cur);
   if(!location.protocol.startsWith('http'))return;
-  const bar=document.createElement('div');bar.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translateX(-50%);z-index:60;max-width:calc(100% - 20px);box-shadow:0 2px 0 #0D0D0D,0 8px 22px rgba(0,0,0,.25);border:2px solid #0D0D0D;display:none;align-items:center;gap:12px;background:#0D0D0D;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;font:600 14px Inter,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4);max-width:calc(100% - 24px)';
-  bar.innerHTML='<span id="verTxt"></span><button style="border:0;border-radius:10px;padding:8px 12px;background:#fff;color:#063b36;font:600 14px Inter,system-ui;cursor:pointer;min-height:40px">Actualizar</button>';
+  const bar=document.createElement('div');bar.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translateX(-50%);z-index:60;max-width:calc(100% - 20px);box-shadow:0 8px 22px rgba(0,0,0,.25);border:1px solid var(--edge);display:none;align-items:center;gap:12px;background:#0D0D0D;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;font:600 14px Inter,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4);max-width:calc(100% - 24px)';
+  bar.innerHTML='<span id="verTxt"></span><button style="border:0;border-radius:10px;padding:8px 12px;background:var(--card);color:#063b36;font:600 14px Inter,system-ui;cursor:pointer;min-height:40px">Actualizar</button>';
   bar.querySelector('button').onclick=()=>{const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.href)};
   document.body.appendChild(bar);
   const check=async()=>{try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();
@@ -454,7 +454,7 @@ window.SMVER=function(cur,showIn){
 window.SMI18N=(function(){
 const D={
 en:{w:{
-"Elegir tramo":"Choose stage","Tocá un tramo para ver toda su información.":"Tap a stage to see all its information.","Ubicación copiada: también podés pegarla donde quieras.":"Location copied: you can also paste it anywhere.","Ubicación lista: va incluida en el mensaje":"Location ready: it is included in the message","No pude obtener tu ubicación: activá el GPS. El mensaje sale igual.":"Could not get your location: turn on GPS. The message is sent anyway.","Horarios a confirmar":"Times to be confirmed","viaje":"drive","Pronóstico":"Forecast","Pronóstico del tiempo":"Weather forecast","Parque de asistencia":"Service park","Mostrar más":"Show more","Achicar":"Collapse","Vista limpia: solo el mapa":"Clean view: map only","Mostrar los botones del mapa":"Show map buttons","Ocultar los botones del mapa":"Hide map buttons","Mostrar todo":"Show everything","Salir del modo GPS":"Exit GPS mode","Rumbo arriba o norte arriba":"Heading up or north up","Seguirme":"Follow me","Ver el tramo entero":"See the whole stage","Modo GPS: el mapa te sigue":"GPS mode: the map follows you","Este equipo no tiene GPS disponible.":"This device has no GPS available.","Buscando señal GPS…":"Looking for GPS signal…","Sin permiso de ubicación: activalo en los ajustes del navegador.":"No location permission: turn it on in the browser settings.","Sin señal GPS todavía…":"No GPS signal yet…","Sobre el tramo":"On the stage","fuera del trazado":"off the route","faltan":"remaining","a la llegada":"to the finish","a la largada":"to the start","Estás a":"You are","hasta la largada":"to the start","Cómo llegar a la largada":"Directions to the start","Estás en una ZONA PROHIBIDA":"You are in a PROHIBITED ZONE","Atención":"Warning","Zona":"Zone","Carrera completa":"Full rally","tramos":"stages","Ver todos":"See all","Ver todos · carrera completa":"See all · full rally","Acercate a un tramo o elegilo en la lista para ver toda su información.":"Zoom in on a stage or pick it from the list to see all its information.","desde asistencia":"from service park","Elegí un tramo de la lista para descargarlo y usarlo sin señal.":"Pick a stage from the list to download it for offline use.","Info":"Info","Guía de prensa":"Media guide","Inscriptos":"Entry list","Clima":"Weather","⛅ Clima":"⛅ Weather","hora local":"local time","Ver toda la información":"See all information","Cerrar":"Close","Cerrar panel":"Close panel",
+"Salto":"Jump","Ese":"S-bend","Horquilla":"Hairpin","Paisaje":"Landscape","Acceso cercano":"Nearby access","Ningún lugar cumple el filtro. Probá con menos estrellas o menos tipos.":"No spot matches the filter. Try fewer stars or types.","lugar":"spot","lugares":"spots","Lugares para fotografiar":"Places to shoot","Filtrá por tramo, estrellas y tipo de lugar. Tocá uno para ir.":"Filter by stage, stars and type of spot. Tap one to go there.","Todos los tramos":"All stages","Estrellas":"Stars","Tipo de lugar":"Type of spot","Todas":"All","Mostrar solo estos en el mapa":"Show only these on the map","Lugares":"Spots","Filtro en el mapa":"Map filter","Quitar el filtro del mapa":"Remove the map filter","Filtrar lugares por estrellas y tipo":"Filter spots by stars and type","foto":"photo","Horarios":"Times","Sol desde el":"Sun from the","estar antes de":"be there by","1er auto pasa":"1st car passes","largada":"start","antes":"before","después":"after","Es la primera del tramo":"First one on the stage","Es la última del tramo":"Last one on the stage","En el tramo":"On the stage","MZ anterior":"Previous MZ","MZ siguiente":"Next MZ","Punto anterior":"Previous spot","Punto siguiente":"Next spot","Sin medición en este sector":"Not measured in this area","medido a":"measured","Ver":"View","Sin indicaciones cargadas":"No directions loaded","fotos":"photos","estacionamiento":"parking","Ver ficha":"See details","Ver el tramo completo":"See the whole stage","Tocá un tramo para ver sus Media Zones. Tocá una Media Zone para ir a ese lugar y ver su ficha.":"Tap a stage to see its Media Zones. Tap a Media Zone to go there and see its details.","Ficha de Media Zone":"Media Zone details","Cerrar ficha":"Close details","equivalente full frame":"full-frame equivalent","Buena":"Good","Regular":"Fair","Mala":"Poor","Sin señal":"No signal","Elegir tramo":"Choose stage","Tocá un tramo para ver toda su información.":"Tap a stage to see all its information.","Ubicación copiada: también podés pegarla donde quieras.":"Location copied: you can also paste it anywhere.","Ubicación lista: va incluida en el mensaje":"Location ready: it is included in the message","No pude obtener tu ubicación: activá el GPS. El mensaje sale igual.":"Could not get your location: turn on GPS. The message is sent anyway.","Horarios a confirmar":"Times to be confirmed","viaje":"drive","Pronóstico":"Forecast","Pronóstico del tiempo":"Weather forecast","Parque de asistencia":"Service park","Mostrar más":"Show more","Achicar":"Collapse","Vista limpia: solo el mapa":"Clean view: map only","Mostrar los botones del mapa":"Show map buttons","Ocultar los botones del mapa":"Hide map buttons","Mostrar todo":"Show everything","Salir del modo GPS":"Exit GPS mode","Rumbo arriba o norte arriba":"Heading up or north up","Seguirme":"Follow me","Ver el tramo entero":"See the whole stage","Modo GPS: el mapa te sigue":"GPS mode: the map follows you","Este equipo no tiene GPS disponible.":"This device has no GPS available.","Buscando señal GPS…":"Looking for GPS signal…","Sin permiso de ubicación: activalo en los ajustes del navegador.":"No location permission: turn it on in the browser settings.","Sin señal GPS todavía…":"No GPS signal yet…","Sobre el tramo":"On the stage","fuera del trazado":"off the route","faltan":"remaining","a la llegada":"to the finish","a la largada":"to the start","Estás a":"You are","hasta la largada":"to the start","Cómo llegar a la largada":"Directions to the start","Estás en una ZONA PROHIBIDA":"You are in a PROHIBITED ZONE","Atención":"Warning","Zona":"Zone","Carrera completa":"Full rally","tramos":"stages","Ver todos":"See all","Ver todos · carrera completa":"See all · full rally","Acercate a un tramo o elegilo en la lista para ver toda su información.":"Zoom in on a stage or pick it from the list to see all its information.","desde asistencia":"from service park","Elegí un tramo de la lista para descargarlo y usarlo sin señal.":"Pick a stage from the list to download it for offline use.","Info":"Info","Guía de prensa":"Media guide","Inscriptos":"Entry list","Clima":"Weather","⛅ Clima":"⛅ Weather","hora local":"local time","Ver toda la información":"See all information","Cerrar":"Close","Cerrar panel":"Close panel",
 "Descargar PDF del Media Safety Book":"Download the Media Safety Book (PDF)","Guía de prensa · horarios · reglas":"Media guide · times · rules","Tramos (limpios del KMZ)":"Stages","Sol":"Sun","Fecha":"Date","Hora":"Time","Vista":"View","Capas":"Layers","Referencias":"Legend",
 "Haz de luz del sol":"Sun beam","Luz del sol":"Sunlight","Sombreado del terreno":"Terrain shading","Relieve 3D":"3D relief","Exagerar relieve":"Exaggerate relief","Giro":"Rotation","Inclinación":"Tilt","Girar a la izquierda":"Rotate left","Girar a la derecha":"Rotate right","Ver desde el piso":"Ground view","Vista de arriba":"Top view","Norte arriba":"North up","Centrar tramo":"Center stage","Centrar el tramo":"Center the stage",
 "Girar: dos dedos en el celular, deslizar dos dedos de costado en el trackpad, o botón derecho del mouse. Inclinar: dos dedos hacia arriba o abajo en el celular. El botón ⌖ junto al zoom vuelve a encuadrar el tramo.":"Rotate: two fingers on a phone, two-finger sideways swipe on a trackpad, or right mouse button. Tilt: two fingers up or down on a phone. The ⌖ button next to zoom re-frames the stage.",
@@ -533,7 +533,7 @@ rx:[
 [/^Hay una versión nueva publicada \((.+)\)$/,'A new version is published ($1)'],
 [/^Actualizar$/,'Update']]},
 pt:{w:{
-"Elegir tramo":"Escolher especial","Tocá un tramo para ver toda su información.":"Toque uma especial para ver todas as informações.","Ubicación copiada: también podés pegarla donde quieras.":"Localização copiada: você também pode colar onde quiser.","Ubicación lista: va incluida en el mensaje":"Localização pronta: vai incluída na mensagem","No pude obtener tu ubicación: activá el GPS. El mensaje sale igual.":"Não consegui obter sua localização: ative o GPS. A mensagem sai mesmo assim.","Horarios a confirmar":"Horários a confirmar","viaje":"viagem","Pronóstico":"Previsão","Pronóstico del tiempo":"Previsão do tempo","Parque de asistencia":"Parque de assistência","Mostrar más":"Mostrar mais","Achicar":"Recolher","Vista limpia: solo el mapa":"Vista limpa: só o mapa","Mostrar los botones del mapa":"Mostrar os botões do mapa","Ocultar los botones del mapa":"Ocultar os botões do mapa","Mostrar todo":"Mostrar tudo","Salir del modo GPS":"Sair do modo GPS","Rumbo arriba o norte arriba":"Rumo para cima ou norte para cima","Seguirme":"Me seguir","Ver el tramo entero":"Ver a especial inteira","Modo GPS: el mapa te sigue":"Modo GPS: o mapa segue você","Este equipo no tiene GPS disponible.":"Este aparelho não tem GPS disponível.","Buscando señal GPS…":"Buscando sinal de GPS…","Sin permiso de ubicación: activalo en los ajustes del navegador.":"Sem permissão de localização: ative nas configurações do navegador.","Sin señal GPS todavía…":"Ainda sem sinal de GPS…","Sobre el tramo":"Na especial","fuera del trazado":"fora do traçado","faltan":"faltam","a la llegada":"até a chegada","a la largada":"até a largada","Estás a":"Você está a","hasta la largada":"até a largada","Cómo llegar a la largada":"Como chegar à largada","Estás en una ZONA PROHIBIDA":"Você está em uma ZONA PROIBIDA","Atención":"Atenção","Zona":"Zona","Carrera completa":"Prova completa","tramos":"especiais","Ver todos":"Ver todas","Ver todos · carrera completa":"Ver todas · prova completa","Acercate a un tramo o elegilo en la lista para ver toda su información.":"Aproxime-se de uma especial ou escolha na lista para ver todas as informações.","desde asistencia":"desde a assistência","Elegí un tramo de la lista para descargarlo y usarlo sin señal.":"Escolha uma especial da lista para baixar e usar sem sinal.","Info":"Info","Guía de prensa":"Guia de imprensa","Inscriptos":"Inscritos","Clima":"Clima","⛅ Clima":"⛅ Clima","hora local":"hora local","Ver toda la información":"Ver todas as informações","Cerrar":"Fechar","Cerrar panel":"Fechar painel",
+"Salto":"Salto","Ese":"Curva em S","Horquilla":"Grampo","Paisaje":"Paisagem","Acceso cercano":"Acesso próximo","Ningún lugar cumple el filtro. Probá con menos estrellas o menos tipos.":"Nenhum lugar atende ao filtro. Tente menos estrelas ou tipos.","lugar":"lugar","lugares":"lugares","Lugares para fotografiar":"Lugares para fotografar","Filtrá por tramo, estrellas y tipo de lugar. Tocá uno para ir.":"Filtre por especial, estrelas e tipo de lugar. Toque um para ir.","Todos los tramos":"Todas as especiais","Estrellas":"Estrelas","Tipo de lugar":"Tipo de lugar","Todas":"Todas","Mostrar solo estos en el mapa":"Mostrar só estes no mapa","Lugares":"Lugares","Filtro en el mapa":"Filtro no mapa","Quitar el filtro del mapa":"Remover o filtro do mapa","Filtrar lugares por estrellas y tipo":"Filtrar lugares por estrelas e tipo","foto":"foto","Horarios":"Horários","Sol desde el":"Sol vindo de","estar antes de":"chegar até","1er auto pasa":"1º carro passa","largada":"largada","antes":"antes","después":"depois","Es la primera del tramo":"É a primeira da especial","Es la última del tramo":"É a última da especial","En el tramo":"Na especial","MZ anterior":"MZ anterior","MZ siguiente":"MZ seguinte","Punto anterior":"Ponto anterior","Punto siguiente":"Ponto seguinte","Sin medición en este sector":"Sem medição neste setor","medido a":"medido a","Ver":"Ver","Sin indicaciones cargadas":"Sem indicações","fotos":"fotos","estacionamiento":"estacionamento","Ver ficha":"Ver ficha","Ver el tramo completo":"Ver a especial completa","Tocá un tramo para ver sus Media Zones. Tocá una Media Zone para ir a ese lugar y ver su ficha.":"Toque uma especial para ver suas Media Zones. Toque uma Media Zone para ir até lá e ver a ficha.","Ficha de Media Zone":"Ficha da Media Zone","Cerrar ficha":"Fechar ficha","equivalente full frame":"equivalente full frame","Buena":"Bom","Regular":"Regular","Mala":"Ruim","Sin señal":"Sem sinal","Elegir tramo":"Escolher especial","Tocá un tramo para ver toda su información.":"Toque uma especial para ver todas as informações.","Ubicación copiada: también podés pegarla donde quieras.":"Localização copiada: você também pode colar onde quiser.","Ubicación lista: va incluida en el mensaje":"Localização pronta: vai incluída na mensagem","No pude obtener tu ubicación: activá el GPS. El mensaje sale igual.":"Não consegui obter sua localização: ative o GPS. A mensagem sai mesmo assim.","Horarios a confirmar":"Horários a confirmar","viaje":"viagem","Pronóstico":"Previsão","Pronóstico del tiempo":"Previsão do tempo","Parque de asistencia":"Parque de assistência","Mostrar más":"Mostrar mais","Achicar":"Recolher","Vista limpia: solo el mapa":"Vista limpa: só o mapa","Mostrar los botones del mapa":"Mostrar os botões do mapa","Ocultar los botones del mapa":"Ocultar os botões do mapa","Mostrar todo":"Mostrar tudo","Salir del modo GPS":"Sair do modo GPS","Rumbo arriba o norte arriba":"Rumo para cima ou norte para cima","Seguirme":"Me seguir","Ver el tramo entero":"Ver a especial inteira","Modo GPS: el mapa te sigue":"Modo GPS: o mapa segue você","Este equipo no tiene GPS disponible.":"Este aparelho não tem GPS disponível.","Buscando señal GPS…":"Buscando sinal de GPS…","Sin permiso de ubicación: activalo en los ajustes del navegador.":"Sem permissão de localização: ative nas configurações do navegador.","Sin señal GPS todavía…":"Ainda sem sinal de GPS…","Sobre el tramo":"Na especial","fuera del trazado":"fora do traçado","faltan":"faltam","a la llegada":"até a chegada","a la largada":"até a largada","Estás a":"Você está a","hasta la largada":"até a largada","Cómo llegar a la largada":"Como chegar à largada","Estás en una ZONA PROHIBIDA":"Você está em uma ZONA PROIBIDA","Atención":"Atenção","Zona":"Zona","Carrera completa":"Prova completa","tramos":"especiais","Ver todos":"Ver todas","Ver todos · carrera completa":"Ver todas · prova completa","Acercate a un tramo o elegilo en la lista para ver toda su información.":"Aproxime-se de uma especial ou escolha na lista para ver todas as informações.","desde asistencia":"desde a assistência","Elegí un tramo de la lista para descargarlo y usarlo sin señal.":"Escolha uma especial da lista para baixar e usar sem sinal.","Info":"Info","Guía de prensa":"Guia de imprensa","Inscriptos":"Inscritos","Clima":"Clima","⛅ Clima":"⛅ Clima","hora local":"hora local","Ver toda la información":"Ver todas as informações","Cerrar":"Fechar","Cerrar panel":"Fechar painel",
 "Descargar PDF del Media Safety Book":"Baixar o Media Safety Book (PDF)","Guía de prensa · horarios · reglas":"Guia de imprensa · horários · regras","Tramos (limpios del KMZ)":"Especiais","Sol":"Sol","Fecha":"Data","Hora":"Hora","Vista":"Vista","Capas":"Camadas","Referencias":"Legenda",
 "Haz de luz del sol":"Feixe de luz do sol","Luz del sol":"Luz do sol","Sombreado del terreno":"Sombreamento do terreno","Relieve 3D":"Relevo 3D","Exagerar relieve":"Exagerar relevo","Giro":"Rotação","Inclinación":"Inclinação","Girar a la izquierda":"Girar à esquerda","Girar a la derecha":"Girar à direita","Ver desde el piso":"Ver do chão","Vista de arriba":"Vista de cima","Norte arriba":"Norte para cima","Centrar tramo":"Centralizar especial","Centrar el tramo":"Centralizar a especial",
 "Girar: dos dedos en el celular, deslizar dos dedos de costado en el trackpad, o botón derecho del mouse. Inclinar: dos dedos hacia arriba o abajo en el celular. El botón ⌖ junto al zoom vuelve a encuadrar el tramo.":"Girar: dois dedos no celular, deslizar dois dedos para o lado no trackpad ou botão direito do mouse. Inclinar: dois dedos para cima ou para baixo no celular. O botão ⌖ ao lado do zoom volta a enquadrar a especial.",
@@ -715,7 +715,19 @@ function migrate(d){if(!d||typeof d!=='object')return d;
   const X=d.press;if(X)for(const k of ['hospitals','services'])if(X[k])for(const [o,n] of Object.entries(RENAME))if(X[k][o]&&!X[k][n]){X[k][n]=X[k][o];delete X[k][o]}
   if(d.stages)for(const [o,n] of Object.entries(RENAME))if(d.stages[o]&&!d.stages[n]){d.stages[n]=d.stages[o];delete d.stages[o]}
   return d}
-return {migrate,RULES,BASE,SERV,SURF,VEH,STATUS,arrowSVG,drawArrow,flag,
+
+/* tipos de lugar (varios por punto) con pictograma propio */
+const SPOTS={salto:{l:'Salto',d:'M2 19h6l4-7M12 12c2.5-4 6-6 10-6M18 3l4 3-4 2'},lomo:{l:'Lomo',d:'M2 17c4 0 5-8 10-8s6 8 10 8'},curva:{l:'Curva',d:'M6 21v-8a7 7 0 0 1 7-7h7M17 3l3 3-3 3'},
+ ese:{l:'Ese',d:'M7 21c0-6 10-5 10-10S7 6 7 3M5 5l2-2 2 2'},horq:{l:'Horquilla',d:'M7 21V10a5 5 0 0 1 10 0v11M15 19l2 2 2-2'},vado:{l:'Vado',d:'M2 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 19c2-2 4-2 6 0s4 2 6 0 4-2 6 0M8 10l2-4h4l2 4z'},
+ paisaje:{l:'Paisaje',d:'M2 20l6-9 4 5 3-3 7 7zM17 7a2 2 0 1 0 0-.01'},multi:{l:'Multipunto',d:'M4 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0M10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0M16 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0'},
+ acceso:{l:'Acceso cercano',d:'M12 21V3M12 13l7-6M15 6h4v4'}};
+const LEGACY={panor:'paisaje'};
+function spotsOf(i,items){const s=new Set((i.spots||[]).concat(i.spot?[LEGACY[i.spot]||i.spot]:[]));
+  if(!s.has('acceso')&&items&&i.coords&&i.type!=='zone'&&i.type!=='line'){const near=(a,b)=>{const R=6371000,r=Math.PI/180,x=Math.sin((b[1]-a[1])*r/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin((b[0]-a[0])*r/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+    const lim=Math.max(400,(i.radius||0)+200);if((i.access&&i.access.d!=null&&i.access.d<=lim)||items.some(l=>l.type==='line'&&/alt|acceso/.test(l.kind||'')&&!l.deleted&&l.coords.some(p=>near(p,i.coords)<=lim)))s.add('acceso')}
+  return [...s].filter(k=>SPOTS[k])}
+function spotIcon(k,size){const s=SPOTS[k];if(!s)return '';return `<svg width="${size||18}" height="${size||18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${s.d}"/></svg>`}
+return {SPOTS,spotsOf,spotIcon,migrate,RULES,BASE,SERV,SURF,VEH,STATUS,arrowSVG,drawArrow,flag,
   defaults:()=>({updatedAt:0,guide:{accred:'',accredUrl:'',briefing:'',press:'',hq:'',podium:'',notes:''},schedule:[],rules:null,entries:[],startInterval:2,stageSpeed:80,hospitals:{},services:{},closeMedia:130,closeSpec:180,closeMargin:15,dates:{},reopen:{}})};
 })();
 </script>
@@ -855,25 +867,25 @@ const cloudMean=(d,iso)=>{const v=d.hourly.time.map((t,k)=>t.startsWith(iso)?d.h
 const STY=`<style>
 .wx{font-family:Archivo,Inter,system-ui,sans-serif;color:#0D0D0D}
 .wx .now{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;background:#0D0D0D;color:#fff;border-radius:12px;padding:12px 14px}
-.wx .now .t{font:900 40px/1 Archivo,Inter,sans-serif}.wx .now .ic{color:#F26B1D;grid-row:1/3}
+.wx .now .t{font:900 40px/1 Archivo,Inter,sans-serif}.wx .now .ic{color:#FFB020;grid-row:1/3}
 .wx .now .dd{font:800 15px Archivo,Inter,sans-serif}.wx .now .mm{font:600 13px Archivo,Inter,sans-serif;color:#C9D1D4;grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
 .wx .now .mm span{display:inline-flex;align-items:center;gap:4px}
 .wx h4{font:900 13px Archivo,Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:16px 0 8px}
 .wx .days{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}
-.wx .days button{flex:none;scroll-snap-align:start;width:76px;border:2px solid #0D0D0D;background:#fff;border-radius:10px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font:800 12.5px Archivo,Inter,sans-serif;color:#0D0D0D;position:relative}
+.wx .days button{flex:none;scroll-snap-align:start;width:76px;border:1px solid var(--edge);background:var(--card);border-radius:10px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font:800 12.5px Archivo,Inter,sans-serif;color:#0D0D0D;position:relative}
 .wx .days button.on{background:#0D0D0D;color:#fff}.wx .days button.on .lo{color:#C9D1D4}
-.wx .days button.race::after{content:"";position:absolute;top:-2px;left:-2px;right:-2px;height:6px;border-radius:10px 10px 0 0;background:#F26B1D}
-.wx .days .hi{font:900 15px Archivo,Inter,sans-serif}.wx .days .lo{color:#4D5559;font-weight:700}.wx .days .rp{color:#00777C;font-weight:800;font-size:12px}.wx .days button.on .rp{color:#22C3C9}
+.wx .days button.race::after{content:"";position:absolute;top:-2px;left:-2px;right:-2px;height:6px;border-radius:10px 10px 0 0;background:#22C3C9}
+.wx .days .hi{font:900 15px Archivo,Inter,sans-serif}.wx .days .lo{color:var(--mute);font-weight:700}.wx .days .rp{color:#00777C;font-weight:800;font-size:12px}.wx .days button.on .rp{color:#22C3C9}
 .wx .sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
-.wx .sum div{background:#EEF1F2;border-radius:10px;padding:7px 9px}.wx .sum span{display:block;font:700 11px Archivo,Inter,sans-serif;color:#4D5559;text-transform:uppercase;letter-spacing:.04em}
+.wx .sum div{background:var(--fill);border-radius:10px;padding:7px 9px}.wx .sum span{display:block;font:700 11px Archivo,Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .wx .sum b{display:flex;align-items:center;gap:5px;font:900 17px Archivo,Inter,sans-serif}
 .wx table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
-.wx th{text-align:left;font:800 11px Archivo,Inter,sans-serif;color:#4D5559;text-transform:uppercase;letter-spacing:.04em;padding:4px;border-bottom:2px solid #0D0D0D}
+.wx th{text-align:left;font:800 11px Archivo,Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;padding:4px;border-bottom:2px solid #0D0D0D}
 .wx td{padding:6px 4px;border-bottom:1px solid #D3D8DA;vertical-align:middle;font-weight:600}
 .wx td b{font-weight:900}.wx tr.hot td{background:#FFE3D1}
 .wx .wd{display:inline-flex;align-items:center;gap:4px}
-.wx .muted{color:#4D5559;font-size:12px;font-weight:600}
-.wx .badge{display:inline-block;background:#F26B1D;color:#0D0D0D;border-radius:6px;padding:1px 6px;font:800 11px Archivo,Inter,sans-serif;margin-left:6px}
+.wx .muted{color:var(--mute);font-size:12px;font-weight:600}
+.wx .badge{display:inline-block;background:#22C3C9;color:#0D0D0D;border-radius:6px;padding:1px 6px;font:800 11px Archivo,Inter,sans-serif;margin-left:6px}
 </style>`;
 function html(d,o){o=o||{};const lang=o.lang||'es',t=L[lang]||L.es,ds=DESC[lang]||DESC.es;
   if(!d||!d.daily)return `<div class="wx">${STY}<div class="pv info">${esc(t.none)}</div></div>`;
@@ -1247,7 +1259,7 @@ function backlight(it){if(it.dir==null||!it.coords)return '';const d=$('date').v
 function goHTML(p,name){if(!p)return '';const la=(+p[1]).toFixed(6),lo=(+p[0]).toFixed(6),n=encodeURIComponent(name||'Punto');
   const b='display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 10px;border-radius:9px;text-decoration:none;font-weight:600;font-size:12.5px';
   return `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px solid var(--fill2)"><span style="color:var(--mute);font-size:12.5px">Llegar aquí:</span>
-    <a href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}&travelmode=driving" target="_blank" rel="noopener" style="${b};background:#fff;color:#111">Google Maps</a>
+    <a href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}&travelmode=driving" target="_blank" rel="noopener" style="${b};background:var(--card);color:#111">Google Maps</a>
     <a href="mapsme://map?v=1&ll=${la},${lo}&n=${n}" style="${b};background:#00A4AA;color:#032b27">Maps.me</a></div>`}
 const ptOf=it=>it.type==='zone'?[it.coords.reduce((a,p)=>a+p[0],0)/it.coords.length,it.coords.reduce((a,p)=>a+p[1],0)/it.coords.length]:it.type==='line'?it.coords[0]:it.coords;
 function popupHTML(it){
@@ -1257,7 +1269,7 @@ function popupHTML(it){
   const prev=it.km!=null?[...same].reverse().find(x=>x.km<=it.km):null,next=it.km!=null?same.find(x=>x.km>it.km):null;
   const km=v=>(+v).toFixed(2).replace('.',',');
   let h=`<b style="font-size:14px">${escH(it.title||kind||'')}</b>${it.title&&kind?`<br><span style="color:var(--mute)">${escH(kind)}</span>`:''}`;
-  const sp=[it.spot&&SPOTL[it.spot],it.rank&&starsH(it.rank)].filter(Boolean);if(sp.length)h+=`<div style="margin-top:4px;color:var(--cyan-ink);font-weight:600">${escH(sp.join(' · '))}</div>`;
+  {const ks=SMPRESS.spotsOf(it,dItems());if(ks.length||it.rank)h+=spotChips(ks,it.rank)}
   if(it.msg)h+=`<div style="margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(255,204,0,.15);border:1px solid rgba(255,204,0,.45)">${escH(it.msg)}</div>`;
   if(it.type==='photo'&&it.path)h+=`<div style="position:relative;margin-top:6px"><img src="${escH(it.path)}" alt="" style="width:100%;border-radius:8px;display:block">${SMPRESS.arrowSVG(it.arrow,it.arrowAR)}</div>`;
   if(it.type==='photo'&&it.mm)h+=`<div style="margin-top:6px"><b>${it.mm} mm</b> equivalente full frame · lente sugerido ${escH(lensFor(it.mm))}</div>`;
@@ -1291,7 +1303,7 @@ function mzHTML(z){const st=STAGES.find(s=>s.id===z.stage),ins=mzInside(z),extra
   const ph=ins.filter(x=>x.type==='photo'&&x.path).slice(0,4);if(ph.length)h+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px">${ph.map(x=>`<img src="${escH(x.path)}" alt="" style="width:100%;border-radius:6px;aspect-ratio:4/3;object-fit:cover">`).join('')}</div>`;
   h+=acHTML(z);
   h+=goHTML(z.coords,z.title||'Media Zone');
-  h+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px"><button data-plan-to="${escH(z.id)}" style="border:0;border-radius:10px;background:#00A4AA;color:#032b27;font-weight:700;padding:9px;cursor:pointer">Cómo llegar</button><button data-plan-from="${escH(z.id)}" style="border:2px solid #0D0D0D;border-radius:10px;background:#fff;color:#0D0D0D;font-weight:800;padding:9px;cursor:pointer">Ir desde acá a…</button></div>`;
+  h+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px"><button data-plan-to="${escH(z.id)}" style="border:0;border-radius:10px;background:#00A4AA;color:#032b27;font-weight:700;padding:9px;cursor:pointer">Cómo llegar</button><button data-plan-from="${escH(z.id)}" style="border:1px solid var(--edge);border-radius:999px;background:var(--card);color:#0D0D0D;font-weight:800;padding:9px;cursor:pointer">Ir desde acá a…</button></div>`;
   return h}
 let mzMarkers={};
 function openMZ(id){const z=DATA&&DATA.items[id];if(!z)return;if(z.stage&&cur&&z.stage!==cur.id)select(z.stage);map.easeTo({center:z.coords,zoom:Math.max(map.getZoom(),14.5),duration:700});setTimeout(()=>{const m=mzMarkers[id];if(m&&!m.getPopup().isOpen())m.togglePopup()},750)}
@@ -1345,7 +1357,7 @@ async function calcPlan(){const A=placeOf($('plFrom').value),B=placeOf($('plTo')
   out.innerHTML=h}
 $('plGo').onclick=calcPlan;
 function drawData(){
-  if(!map.getSource('dzones'))return;const LA=dItems(),L=LA.filter(i=>i.type==='media'||showDet(i));DET_AT=map.getZoom()>=DETZ;
+  if(!map.getSource('dzones'))return;const LA=dItems(),L=LA.filter(i=>(i.type==='media'||showDet(i))&&passFilt(i));DET_AT=map.getZoom()>=DETZ;
   const on=id=>$(id).checked;
   map.getSource('dzones').setData({type:'FeatureCollection',features:on('tZones')?L.filter(i=>i.type==='zone').map(i=>({type:'Feature',properties:{id:i.id,c:DZK[i.kind]?.c||'#fff'},geometry:{type:'Polygon',coordinates:[[...i.coords,i.coords[0]]]}})):[]});
   map.getSource('dlines').setData({type:'FeatureCollection',features:on('tAccess')?L.filter(i=>i.type==='line').map(i=>({type:'Feature',properties:{id:i.id,c:DL[i.kind]?.c||'#fff'},geometry:{type:'LineString',coordinates:i.coords}})):[]});
@@ -1359,11 +1371,11 @@ function drawData(){
     if((i.type==='point'&&on('tZones'))||(i.type==='photo'&&on('tPhotos'))){if(!i.coords)continue;let e;
       if(i.type==='photo'){e=el('','pin');e.style.cssText='width:38px;height:38px;border-radius:10px;border:2px solid #fff;background:#222 center/cover;--c:#fff';if(i.path)e.style.backgroundImage=`url("${encodeURI(i.path)}")`}
       else{const k=DK[i.kind]||DK.info;e=el('<span></span>','pin');e.firstChild.textContent=k.i;e.style.setProperty('--c',k.c)}
-      if(i.spot||i.rank){const bd=document.createElement('span');bd.textContent=[i.spot&&SPOTL[i.spot],i.rank&&('★'+i.rank)].filter(Boolean).join(' ');
-        bd.style.cssText='position:absolute;top:100%;left:50%;transform:translate(-50%,4px);white-space:nowrap;background:rgba(15,17,20,.92);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:6px;font:600 10.5px Inter;padding:1px 5px;pointer-events:none';e.appendChild(bd)}
+      {const ks=SMPRESS.spotsOf(i,LA);if(ks.length||i.rank){const bd=document.createElement('span');bd.innerHTML=ks.slice(0,3).map(k=>SMPRESS.spotIcon(k,12)).join('')+(i.rank?'<b style="color:#FFB020;margin-left:2px">★'+i.rank+'</b>':'');
+        bd.style.cssText='position:absolute;top:100%;left:50%;transform:translate(-50%,4px);white-space:nowrap;background:rgba(15,17,20,.92);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:6px;font:600 10.5px Inter;padding:1px 5px;pointer-events:none;display:inline-flex;align-items:center;gap:2px';e.appendChild(bd)}}
       const pop=new maplibregl.Popup({offset:18,closeButton:true,maxWidth:'320px'});pop.on('open',()=>pop.setHTML(popupHTML(i)));pop.setHTML(popupHTML(i));
       dMarkers.push(new maplibregl.Marker({element:e}).setLngLat(i.coords).setPopup(pop).addTo(map))}
-    if(i.type==='callout'&&on('tCall')){const d=el('','');d.style.cssText='width:8px;height:8px;border-radius:50%;background:#fff';dMarkers.push(new maplibregl.Marker({element:d}).setLngLat(i.coords).addTo(map));
+    if(i.type==='callout'&&on('tCall')){const d=el('','');d.style.cssText='width:8px;height:8px;border-radius:50%;background:var(--card)';dMarkers.push(new maplibregl.Marker({element:d}).setLngLat(i.coords).addTo(map));
       const t=el('','');t.textContent=i.title||'';t.style.cssText='background:rgba(15,17,20,.9);border:1px solid var(--fill2);border-left:3px solid #00A4AA;color:#fff;padding:5px 9px;border-radius:8px;font:600 12.5px Inter;white-space:nowrap;cursor:pointer';
       const pop=new maplibregl.Popup({offset:14,maxWidth:'320px'});pop.on('open',()=>pop.setHTML(popupHTML(i)));pop.setHTML(popupHTML(i));
       dMarkers.push(new maplibregl.Marker({element:t}).setLngLat(i.label).setPopup(pop).addTo(map))}}}
@@ -1371,7 +1383,7 @@ function drawData(){
 async function pubPhoto(i){if(!i.path)return null;try{const r=await fetch(i.path);if(!r.ok)return null;const b=await r.blob(),u=URL.createObjectURL(b);
   const im=await new Promise((res,rej)=>{const x=new Image();x.onload=()=>res(x);x.onerror=rej;x.src=u});const k=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
   c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);return c.toDataURL('image/jpeg',0.82)}catch(e){return null}}
-window.SMVER('3.4','#panel .ver');
+window.SMVER('4.0','#panel .ver');
 /* ---- barra compacta, panel a pedido, botones Sol y Perfil ---- */
 let SUN_ON=true;
 try{if(localStorage.getItem('sma-panel')==='1'&&innerWidth>700)document.body.classList.add('panelOpen');if(localStorage.getItem('sma-sun')==='0'){SUN_ON=false;document.body.classList.add('sunOff')}if(localStorage.getItem('sma-prof')==='1')document.body.classList.add('profOn')}catch(e){}
@@ -1386,7 +1398,7 @@ function setSun(on){SUN_ON=on;document.body.classList.toggle('sunOff',!on);try{l
 function setProf(on){document.body.classList.toggle('profOn',on);try{localStorage.setItem('sma-prof',on?'1':'0')}catch(e){}profBtn&&profBtn.classList.toggle('on',on);setTimeout(drawProfile,30)}
 let sunBtn=null,profBtn=null;
 class SmCtl{onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group smctl';
-  d.innerHTML='<button type="button" id="sunTg" title="Sol encendido / apagado" aria-label="Sol encendido o apagado"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#0D0D0D" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg></button><button type="button" id="profTg" title="Perfil de elevación" aria-label="Mostrar perfil de elevación"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#0D0D0D" stroke-width="2"><path d="M2 20l6-10 4 6 3-4 7 8z"/></svg></button>';
+  d.innerHTML='<button type="button" id="sunTg" title="Sol encendido / apagado" aria-label="Sol encendido o apagado"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#F4F7F7" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg></button><button type="button" id="profTg" title="Perfil de elevación" aria-label="Mostrar perfil de elevación"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#F4F7F7" stroke-width="2"><path d="M2 20l6-10 4 6 3-4 7 8z"/></svg></button>';
   sunBtn=d.querySelector('#sunTg');profBtn=d.querySelector('#profTg');sunBtn.classList.toggle('on',SUN_ON);profBtn.classList.toggle('on',document.body.classList.contains('profOn'));
   sunBtn.onclick=()=>setSun(!SUN_ON);profBtn.onclick=()=>setProf(!document.body.classList.contains('profOn'));return d}onRemove(){}}
 map.addControl(new SmCtl(),'top-right');
@@ -1394,7 +1406,7 @@ $('pdfBtn').onclick=async()=>{const times=Object.assign({},(DATA&&DATA.event&&DA
   await window.SMPDF({press:PRESS(),base:SMPRESS.BASE,map,stages:STAGES,routes:ROUTES,service:EVENT.service,event:{passDuration:EVENT.passDuration,arriveBefore:EVENT.arriveBefore,travelFactor:EVENT.travelFactor,contacts:EVENT.contacts,group:EVENT.group,times},
     items:dItems(),eventName:'Rally de Córdoba 2027',logo:document.querySelector('#codasur img')?.src,fileName:'Media-Safety-Book-Rally-de-Cordoba-2027',jspdfURL:window.JSPDF_URL,
     hideLayers:['sbeam','srays','sbarglow','sbar','allline','route','routecase'],
-    describe:i=>{const d=i.type==='media'?{l:'Media Zone',c:'#00A4AA'}:i.type==='zone'?DZK[i.kind]:i.type==='line'?DL[i.kind]:i.type==='point'?DK[i.kind]:i.type==='photo'?{l:'Foto de referencia',c:'#ffffff'}:{l:'Llamador',c:'#9fe5dc'};return {tipo:(d&&d.l)||'',c:(d&&d.c)||'#ffffff',spot:SPOTL[i.spot],lens:lensFor(i.mm)}},
+    describe:i=>{const d=i.type==='media'?{l:'Media Zone',c:'#00A4AA'}:i.type==='zone'?DZK[i.kind]:i.type==='line'?DL[i.kind]:i.type==='point'?DK[i.kind]:i.type==='photo'?{l:'Foto de referencia',c:'#ffffff'}:{l:'Llamador',c:'#9fe5dc'};return {tipo:(d&&d.l)||'',c:(d&&d.c)||'#ffffff',spot:SMPRESS.spotsOf(i,dItems()).map(k=>SMPRESS.SPOTS[k].l).join(', '),lens:lensFor(i.mm)}},
     photo:pubPhoto,
     beforeSnap:s=>map.getSource('stage').setData({type:'FeatureCollection',features:[{type:'Feature',properties:{c:'#ffffff'},geometry:{type:'LineString',coordinates:s.line}}]}),
     afterAll:()=>{if(ALLV)select('ALL');else if(cur)select(cur.id)}})};
@@ -1467,7 +1479,7 @@ const nearStage=p=>{let b=null;for(const s of STAGES)for(const q of s.pts){const
 /* ---------- estilos ---------- */
 document.head.insertAdjacentHTML('beforeend',`<style>
 #chips{grid-column:1/-1;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-#chips button,#chips select{border:1px solid var(--line);background:var(--fill);color:var(--ink);border-radius:999px;min-height:32px;padding:0 11px;font:600 12.5px Inter,system-ui;cursor:pointer;color-scheme:light}
+#chips button,#chips select{border:1px solid var(--line);background:var(--fill);color:var(--ink);border-radius:999px;min-height:32px;padding:0 11px;font:600 12.5px Inter,system-ui;cursor:pointer;color-scheme:dark}
 #chips #clk{margin-left:auto;font-size:12px;color:var(--mute);white-space:nowrap}
 #live{grid-column:1/-1;display:none;border-radius:10px;padding:7px 10px;font-size:13px;font-weight:600;line-height:1.3}
 #live.on{display:block}
@@ -1487,11 +1499,11 @@ body.panelOpen #sos{right:14px}
 #xs .en .n{font:700 17px 'Space Grotesk',Inter;min-width:2.2em;text-align:center;background:var(--fill);border-radius:8px;padding:4px}
 #xs .en .who{font-size:13.5px;font-weight:600}#xs .en .car{font-size:12px;color:var(--mute)}#xs .en .t{font:700 15px 'Space Grotesk',Inter;color:#ffcc33;text-align:right}
 #xs .en button{background:none;border:0;color:#ffcc33;font-size:20px;cursor:pointer;min-width:36px;min-height:36px}
-#xs input[type=search],#xs input[type=text],#xs select{width:100%;background:var(--fill);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:16px;color:var(--ink);color-scheme:light}
+#xs input[type=search],#xs input[type=text],#xs select{width:100%;background:var(--fill);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:16px;color:var(--ink);color-scheme:dark}
 #xs .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #xs .sv{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
 #xs .sv a{color:var(--cyan-ink);font-weight:600;white-space:nowrap}
-.hpin{width:26px;height:26px;border-radius:6px;background:#fff;color:#d70015;border:2px solid #d70015;display:grid;place-items:center;font:800 15px Inter;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.hpin{width:26px;height:26px;border-radius:6px;background:var(--card);color:#d70015;border:2px solid #d70015;display:grid;place-items:center;font:800 15px Inter;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 .spin{width:24px;height:24px;border-radius:50%;background:rgba(15,17,20,.88);border:1.5px solid #fff;display:grid;place-items:center;font-size:13px;cursor:pointer}
 .maplibregl-popup-content{max-height:min(62vh,560px);overflow:auto;overscroll-behavior:contain}
 
@@ -1612,7 +1624,7 @@ function openSOS(){const X=PRESS();const C=EVENT.contacts||[];const ph=c=>String
    <a class="big" id="sosSms" href="#" style="background:var(--fill2);color:var(--ink);border:2px solid var(--edge)">${T('Por SMS (funciona con poca señal)')}</a>
    <a class="big" id="sosSh" href="#" style="background:var(--fill2);color:var(--ink);border:2px solid var(--edge)">${T('Compartir con otra persona')}</a>
    <h3>${T('Avisar que llegué o que me fui')}</h3><div class="sub">${T('Así la organización sabe cuánta gente hay en cada punto.')}</div>
-   <div class="two"><a class="big" id="sosIn" href="#" target="_blank" rel="noopener" style="background:var(--cyan);color:#032b27">${T('Llegué al punto')}</a><a class="big" id="sosOut" href="#" target="_blank" rel="noopener" style="background:#fff;color:var(--ink);border:2px solid var(--edge)">${T('Me retiro')}</a></div>
+   <div class="two"><a class="big" id="sosIn" href="#" target="_blank" rel="noopener" style="background:var(--cyan);color:#032b27">${T('Llegué al punto')}</a><a class="big" id="sosOut" href="#" target="_blank" rel="noopener" style="background:var(--card);color:var(--ink);border:2px solid var(--edge)">${T('Me retiro')}</a></div>
    ${hs.length?`<h3>${T('Hospitales más cercanos a')} ${escH(cur.id)}</h3>`+hs.map(h=>`<div class="sv"><span><b>✚ ${escH(h.name||T('Hospital'))}</b><br><span style="color:var(--mute)">${(h.d/1000).toFixed(1).replace('.',',')} km ${T('del tramo')}${h.phone?' · '+escH(h.phone):''}</span></span><span>${h.phone?`<a href="tel:${escH(String(h.phone).replace(/[^\d+]/g,''))}">${T('Llamar')}</a> · `:''}<a href="https://www.google.com/maps/dir/?api=1&destination=${h.p[1]},${h.p[0]}" target="_blank" rel="noopener">${T('Llegar')}</a></span></div>`).join(''):''}`,b=>{
     let loc=null;
     const where=()=>{if(!loc)return '';const n=nearStage(loc);return n&&n.d<3000?`${n.s.id} km ${n.km.toFixed(1).replace('.',',')}${n.d>60?' ('+Math.round(n.d)+' m '+T('del trazado')+')':''}`:''};
@@ -1778,14 +1790,14 @@ body.clean.gpsOn #cleanOff{display:none}
 {const mm=document.createElement('button');mm.id='miniMin';mm.type='button';$('miniOpen').after(mm);
   const set=on=>{$('mini').classList.toggle('min',on);mm.textContent=on?'▾':'▴';mm.title=on?T('Mostrar más'):T('Achicar');mm.setAttribute('aria-label',mm.title);try{localStorage.setItem('sma-minimin',on?'1':'0')}catch(e){}};
   let s0=false;try{s0=localStorage.getItem('sma-minimin')==='1'}catch(e){}set(s0);mm.onclick=()=>set(!$('mini').classList.contains('min'))}
-{const EYE='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#0D0D0D" stroke-width="2.2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>';
+{const EYE='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#F4F7F7" stroke-width="2.2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>';
   let ctlBtn;
   class TgCtl{onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group smtg';
     d.innerHTML=`<button type="button" id="ctlTg"></button><button type="button" id="cleanOn" title="${T('Vista limpia: solo el mapa')}" aria-label="${T('Vista limpia: solo el mapa')}">${EYE}</button>`;ctlBtn=d.querySelector('#ctlTg');
     ctlBtn.onclick=()=>setCtl(!document.body.classList.contains('ctlMin'));d.querySelector('#cleanOn').onclick=()=>setClean(true);return d}onRemove(){}}
   map.addControl(new TgCtl(),'top-right');
   const box=document.querySelector('.maplibregl-ctrl-top-right');box.prepend(box.querySelector('.smtg'));
-  function setCtl(on){document.body.classList.toggle('ctlMin',on);ctlBtn.innerHTML=on?'<span style="color:#0D0D0D;font-weight:900">＋</span>':'<span style="color:#0D0D0D;font-weight:900">－</span>';ctlBtn.title=on?T('Mostrar los botones del mapa'):T('Ocultar los botones del mapa');ctlBtn.setAttribute('aria-label',ctlBtn.title);try{localStorage.setItem('sma-ctlmin',on?'1':'0')}catch(e){}}
+  function setCtl(on){document.body.classList.toggle('ctlMin',on);ctlBtn.innerHTML=on?'<span style="color:var(--ink);font-weight:900">＋</span>':'<span style="color:var(--ink);font-weight:900">－</span>';ctlBtn.title=on?T('Mostrar los botones del mapa'):T('Ocultar los botones del mapa');ctlBtn.setAttribute('aria-label',ctlBtn.title);try{localStorage.setItem('sma-ctlmin',on?'1':'0')}catch(e){}}
   document.body.insertAdjacentHTML('beforeend',`<button id="cleanOff" type="button">${EYE.replace('<path d="M3 3l18 18"/>','')} ${T('Mostrar todo')}</button>`);
   function setClean(on){document.body.classList.toggle('clean',on);try{localStorage.setItem('sma-clean',on?'1':'0')}catch(e){}setTimeout(()=>map.resize(),30)}
   $('cleanOff').onclick=()=>setClean(false);
@@ -1804,7 +1816,7 @@ document.body.insertAdjacentHTML('beforeend','<a id="tmsig" href="https://tapirm
    no taparse entre sí ni quedar debajo de los paneles
    ===================================================================== */
 const MZZ=10.5;
-const uiRects=()=>['mini','panel','tbar','prof','cbtn','sos','tmsig','live'].map(id=>$(id)).concat([...document.querySelectorAll('.maplibregl-ctrl-top-right,.maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right,.maplibregl-popup')])
+const uiRects=()=>['mini','panel','tbar','prof','cbtn','sos','tmsig','live','mzf','fltOn'].map(id=>$(id)).concat([...document.querySelectorAll('.maplibregl-ctrl-top-right,.maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right,.maplibregl-popup')])
   .filter(e=>e&&e.offsetParent!==null&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden').map(e=>{const r=e.getBoundingClientRect();return {x1:r.left-4,y1:r.top-4,x2:r.right+4,y2:r.bottom+4}}).filter(r=>r.x2>r.x1);
 const hit=(a,b)=>a.x1<b.x2&&a.x2>b.x1&&a.y1<b.y2&&a.y2>b.y1;
 let dcl=0;
@@ -1860,8 +1872,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #stBtn svg{flex:none}
 #miniStage{display:none!important}
 .stl{display:flex;flex-direction:column;gap:6px}
-.stl button{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:2px 10px;align-items:center;text-align:left;border:2px solid var(--edge);background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;color:var(--ink);min-height:56px}
-.stl button.on{background:var(--ink);color:#fff}.stl button.on .s2{color:#C9D1D4}
+.stl button{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:2px 10px;align-items:center;text-align:left;border:2px solid var(--edge);background:var(--card);border-radius:12px;padding:10px 12px;cursor:pointer;color:var(--ink);min-height:56px}
+.stl button.on{background:var(--inkbg);color:#fff}.stl button.on .s2{color:#C9D1D4}
 .stl .s1{font:900 18px/1.1 Archivo,Inter,sans-serif;grid-row:1/3}
 .stl .s3{font:800 14px/1.25 Archivo,Inter,sans-serif;grid-column:2;grid-row:1}
 .stl .s2{font:600 12.5px/1.3 Archivo,Inter,sans-serif;color:var(--mute);grid-column:2;grid-row:2}
@@ -1884,12 +1896,195 @@ function openStages(){const MZn={};dItems().forEach(i=>{if(i.type==='media'&&i.s
 {const _sa=selectAll;selectAll=async function(){const r=await _sa.apply(this,arguments);updStBtn();return r}}
 updStBtn();
 
+/* =====================================================================
+   FICHA DE MEDIA ZONE: lista de MZ por tramo en el selector y, al tocar una,
+   zoom al sector + ficha con todo lo que hace falta saber en ese lugar
+   ===================================================================== */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.stl .acc{display:none;flex-direction:column;gap:6px;margin:-2px 0 6px 18px;padding-left:12px;border-left:3px solid var(--cyan)}
+.stl .acc.on{display:flex}
+.stl .acc button{grid-template-columns:auto minmax(0,1fr) auto;min-height:48px;padding:8px 10px;border-width:2px}
+.stl .acc .mzt{display:inline-flex;align-items:center;gap:4px;background:var(--cyan);color:var(--ink);border:2px solid var(--edge);border-radius:7px;padding:2px 7px;font:900 13px Archivo,Inter,sans-serif;grid-row:1/3}
+.stl .acc .all{background:var(--fill);border-color:var(--fill2);font:800 13.5px Archivo,Inter,sans-serif;display:flex;justify-content:center}
+.stl .chev{grid-column:3;grid-row:1/3;transition:transform .2s}.stl button[aria-expanded="true"] .chev{transform:rotate(180deg)}
+#mzf{position:fixed;z-index:6;display:none;flex-direction:column;background:var(--card);border:2px solid var(--edge);box-shadow:0 10px 30px rgba(0,0,0,.3);color:var(--ink);font-family:Archivo,Inter,sans-serif}
+body.mzfOn #mzf{display:flex}
+@media(min-width:701px){#mzf{top:14px;right:14px;bottom:34px;width:410px;border-radius:16px}body.mzfOn .maplibregl-ctrl-top-right{right:440px}body.mzfOn #codasur{display:none}html body.mzfOn #tbar,html body.mzfOn #prof{right:516px!important}html body.mzfOn #cbtn,html body.mzfOn #sos{right:440px!important}html body.mzfOn .maplibregl-ctrl-bottom-right{right:516px!important}}
+@media(max-width:700px){#mzf{left:0;right:0;bottom:0;height:56vh;border-radius:18px 18px 0 0;border-bottom:0}body.mzfOn #tbar,body.mzfOn #prof,body.mzfOn #cbtn,body.mzfOn #tmsig{display:none!important}body.mzfOn #sos{bottom:calc(56vh + 10px)!important}body.mzfOn .maplibregl-ctrl-top-right{display:none!important}}
+#mzf .hd{display:flex;align-items:center;gap:8px;padding:12px 12px 10px 14px;border-bottom:2px solid var(--fill2)}
+#mzf .hd .ttl{flex:1;min-width:0}#mzf .hd h2{font:900 22px/1.1 Archivo,Inter,sans-serif;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#mzf .hd .sb{font:700 13px Archivo,Inter,sans-serif;color:var(--mute);margin-top:2px}
+#mzf .hd button{width:44px;height:44px;border-radius:12px;border:2px solid var(--edge);background:var(--card);font-size:20px;cursor:pointer;color:var(--ink);flex:none}
+#mzf .bd{overflow-y:auto;padding:12px 14px 18px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
+#mzf h3{font:900 12px Archivo,Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px;color:var(--ink)}
+#mzf .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#mzf .k{background:var(--fill);border-radius:10px;padding:8px 10px;border:0;text-align:left;color:var(--ink);font:inherit}
+#mzf button.k{cursor:pointer;border:2px solid var(--edge);background:var(--card)}
+#mzf .k span{display:block;font:800 11px Archivo,Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+#mzf .k b{display:block;font:900 17px/1.15 Archivo,Inter,sans-serif}#mzf .k small{display:block;font:600 12.5px/1.3 Archivo,Inter,sans-serif;color:var(--mute)}
+#mzf .k.or{background:var(--orange)}#mzf .k.or span,#mzf .k.or small{color:var(--ink)}
+#mzf .k.bk{background:var(--inkbg);color:#fff}#mzf .k.bk span,#mzf .k.bk small{color:#22C3C9}
+#mzf .tx{font:600 14px/1.45 Archivo,Inter,sans-serif;white-space:pre-wrap}
+#mzf .ln{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font:600 13.5px Archivo,Inter,sans-serif}
+#mzf .ln a,#mzf .ln button{color:var(--cyan-ink);font-weight:800;background:none;border:0;cursor:pointer;font-size:13.5px;white-space:nowrap}
+#mzf .ph{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#mzf .ph button{position:relative;padding:0;border:2px solid var(--edge);border-radius:10px;overflow:hidden;cursor:pointer;background:#000;aspect-ratio:3/2}
+#mzf .ph img{width:100%;height:100%;object-fit:cover;display:block}#mzf .ph .cap{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.75);color:#fff;font:800 11px Archivo,Inter,sans-serif;border-radius:5px;padding:1px 5px}
+#mzf .act{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#mzf .act a,#mzf .act button{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;border:2px solid var(--edge);background:var(--card);color:var(--ink);font:800 14px Archivo,Inter,sans-serif;text-decoration:none;cursor:pointer}
+#mzf .act .pri{background:var(--cyan)}
+#mzf .alert{border-radius:10px;padding:8px 10px;font:700 13.5px/1.35 Archivo,Inter,sans-serif}
+#mzf .grab{display:none}@media(max-width:700px){#mzf .grab{display:block;width:44px;height:5px;border-radius:3px;background:var(--fill2);margin:8px auto 0}}
+</style>`);
+document.body.insertAdjacentHTML('beforeend','<aside id="mzf" role="dialog" aria-label="Ficha de Media Zone"><div class="grab" aria-hidden="true"></div><div class="hd"><div class="ttl"><h2 id="mzfT"></h2><div class="sb" id="mzfS"></div></div><button type="button" id="mzfX" aria-label="Cerrar ficha">✕</button></div><div class="bd" id="mzfB"></div></aside>');
+const fmD=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1).replace('.',',')+' km';
+const C8=['N','NE','E','SE','S','SO','O','NO'],c8=a=>C8[Math.round(((a%360)+360)%360/45)%8];
+let MZF=null;
+function closeMZF(){MZF=null;if(window.__mzfMin){window.__mzfMin=0;if($('mini').classList.contains('min'))$('miniMin').click()}document.body.classList.remove('mzfOn');declutter();setTimeout(layoutBottom,30)}
+$('mzfX').onclick=closeMZF;addEventListener('keydown',e=>{if(e.key==='Escape'&&MZF&&!$('xs').classList.contains('on'))closeMZF()});
+function mzLabel(i){return i.type==='media'?(i.title||'MZ'):i.type==='photo'?(i.title||T('Foto de referencia')):i.type==='zone'?(i.title||T((DZK[i.kind]||{}).l||'Zona')):i.type==='line'?(i.title||T((DL[i.kind]||{}).l||'')):(i.title||T((DK[i.kind]||{}).l||'Punto'))}
+function openMZF(id){const z=DATA&&DATA.items[id];if(!z||!z.coords)return;
+  const go=()=>{MZF=id;if(innerWidth<=700&&!$('mini').classList.contains('min')){$('miniMin').click();window.__mzfMin=1}document.body.classList.add('mzfOn');closeX();document.querySelectorAll('.maplibregl-popup').forEach(p=>p.remove());renderMZF(z);
+    const wide=innerWidth>700,top=($('mini').offsetParent?$('mini').getBoundingClientRect().bottom:10)+20;
+    map.easeTo({center:z.coords,zoom:Math.max(15.3,map.getZoom()),pitch:0,duration:800,padding:wide?{top,right:440,bottom:40,left:document.body.classList.contains('panelOpen')?370:40}:{top,bottom:Math.round(innerHeight*0.56)+20,left:20,right:70}});
+    setTimeout(()=>{map.setPadding({top:0,bottom:0,left:0,right:0})},900);setTimeout(layoutBottom,30)};
+  if(z.stage&&(!cur||cur.id!==z.stage)){select(z.stage).then(()=>setTimeout(go,150))}else go()}
+openMZ=openMZF;
+function renderMZF(z){const st=STAGES.find(s=>s.id===z.stage),X=PRESS(),R=z.radius||300,A=dItems();
+  $('mzfT').innerHTML=`<span class="mzpin" style="pointer-events:none">${FLAGH}${escH(z.title||'MZ')}</span>${z.ac&&z.ac.isnew?`<span class="acb" style="background:var(--orange);color:var(--ink)">${T('NUEVO')}</span>`:''}`;
+  $('mzfS').textContent=`Media Zone${st?' · '+st.id+' · '+st.name:''}${z.km!=null?' · km '+(+z.km).toFixed(2).replace('.',','):''}`;
+  let h='';
+  if(z.msg)h+=`<div class="alert" style="background:rgba(255,176,32,.14);border:2px solid var(--warn)">⚠️ ${escH(z.msg)}</div>`;
+  const lv=st&&liveOf(st.id);if(lv&&lv.s!=='ok'){const S=SMPRESS.STATUS[lv.s];h+=`<div class="alert" style="background:var(--inkbg);color:#fff">● ${escH(T(S.l))}${lv.msg?' · '+escH(lv.msg):''}</div>`}
+  /* horarios por pasada */
+  const ps=st?passesOf(st.id).filter(p=>passInfo(p)):[];
+  if(ps.length)h+=`<section><h3>${T('Horarios')}</h3>${ps.map(p=>{const q=passInfo(p),fc=q.first+(z.km||0)/(X.stageSpeed/60);let sun='';
+      try{if(q.date){const s=sunPos(localDate(q.date,Math.round(fc)),z.coords[1],z.coords[0]);sun=s.alt>0?`${T('Sol desde el')} ${c8(s.az)} · ${Math.round(s.alt)}°`:T('De noche')}}catch(e){}
+      return `<div style="font:800 13px Archivo,Inter,sans-serif;margin:6px 0 4px">${escH(p)}${q.date?' · '+escH(fmtDate(q.date)):''}</div><div class="g2"><div class="k or"><span>${T('Cierre prensa')}</span><b>${hm(q.media)}</b><small>${T('estar antes de')} ${hm(q.lim)}</small></div><div class="k bk"><span>${T('1er auto pasa')}</span><b>≈ ${hm(fc)}</b><small>${T('largada')} ${hm(q.first)}</small></div>
+        <div class="k"><span>${T('Reapertura')}</span><b>${q.est?'≈ ':''}${hm(q.reopen)}</b>${z.ac&&z.ac.inside?`<small>${T('Quedás adentro hasta la reapertura')}</small>`:''}</div><div class="k"><span>${T('Sol')}</span><b style="font-size:14.5px">${sun||'—'}</b></div></div>`}).join('')}</section>`;
+  /* anterior y siguiente */
+  if(st&&z.km!=null){const same=A.filter(i=>i.stage===st.id&&i.km!=null&&i.id!==z.id&&i.type!=='line');const mzs=same.filter(i=>i.type==='media');
+    const pick=(L,dir)=>L.filter(i=>dir<0?i.km<z.km:i.km>z.km).sort((a,b)=>dir<0?b.km-a.km:a.km-b.km)[0];
+    const pm=pick(mzs,-1),nm=pick(mzs,1),pp=pick(same,-1),np=pick(same,1);
+    const card=(it,lab,dir)=>it?`<button class="k" data-go="${escH(it.id)}"><span>${lab}</span><b>${escH(mzLabel(it))}</b><small>${fmD(Math.abs(it.km-z.km)*1000)} ${dir<0?T('antes'):T('después')} · km ${(+it.km).toFixed(1).replace('.',',')}</small></button>`:`<div class="k"><span>${lab}</span><b style="font-size:14px">${dir<0?T('Es la primera del tramo'):T('Es la última del tramo')}</b></div>`;
+    h+=`<section><h3>${T('En el tramo')}</h3><div class="g2">${card(pm,'← '+T('MZ anterior'),-1)}${card(nm,T('MZ siguiente')+' →',1)}</div>`;
+    if((pp&&pp!==pm)||(np&&np!==nm))h+=`<div class="g2" style="margin-top:8px">${pp&&pp!==pm?card(pp,'← '+T('Punto anterior'),-1):'<span></span>'}${np&&np!==nm?card(np,T('Punto siguiente')+' →',1):'<span></span>'}</div>`;
+    h+=`</section>`}
+  /* señal */
+  const sg=z.signal?{g:z.signal,d:0}:A.filter(i=>i.signal&&i.coords&&i.type!=='zone'&&i.type!=='line').map(i=>({g:i.signal,d:dist(i.coords,z.coords)})).filter(o=>o.d<=Math.max(R,1500)).sort((a,b)=>a.d-b.d)[0];
+  h+=`<section><h3>${T('Señal celular')}</h3><div class="k"><b>${sg?escH((sg.g.operator||'Personal')+': '+T(sigTxt(sg.g))):T('Sin medición en este sector')}</b>${sg&&sg.d>30?`<small>${T('medido a')} ${fmD(sg.d)}</small>`:''}</div></section>`;
+  /* fotos */
+  const ph=A.filter(i=>i.type==='photo'&&i.path&&i.coords&&dist(i.coords,z.coords)<=R+150).sort((a,b)=>(b.rank||0)-(a.rank||0));
+  if(ph.length)h+=`<section><h3>${T('Fotos de referencia')} (${ph.length})</h3><div class="ph">${ph.slice(0,6).map(p=>`<button data-ph="${escH(p.id)}" aria-label="${escH(p.title||T('Foto de referencia'))}"><img src="${escH(p.path)}" alt="" loading="lazy">${SMPRESS.arrowSVG(p.arrow,p.arrowAR)}${p.mm?`<span class="cap">${p.mm} mm</span>`:''}</button>`).join('')}</div></section>`;
+  /* estacionamiento */
+  const pk=A.filter(i=>((i.type==='zone'&&i.kind==='park')||(i.type==='point'&&i.kind==='estac'))).map(i=>{const p=i.type==='zone'?[i.coords.reduce((a,c)=>a+c[0],0)/i.coords.length,i.coords.reduce((a,c)=>a+c[1],0)/i.coords.length]:i.coords;return {i,p,d:dist(p,z.coords)}}).filter(o=>o.d<=R+800).sort((a,b)=>a.d-b.d);
+  if((z.mz&&z.mz.parking)||pk.length)h+=`<section><h3>${T('Estacionamiento')}</h3>${z.mz&&z.mz.parking?`<div class="tx">${escH(z.mz.parking)}</div>`:''}${z.ac&&z.ac.park?`<div class="tx">${escH(z.ac.park)}</div>`:''}${pk.map(o=>`<div class="ln"><span>🅿 ${escH(mzLabel(o.i))} · ${fmD(o.d)}</span><a href="https://www.google.com/maps/dir/?api=1&destination=${o.p[1]},${o.p[0]}&travelmode=driving" target="_blank" rel="noopener">${T('Llegar')}</a></div>`).join('')}</section>`;
+  /* acceso */
+  const acc=A.filter(i=>i.type==='line'&&/alt|acceso|salida|evac/.test(i.kind||'')&&i.coords.some(p=>dist(p,z.coords)<=R+600));
+  const accTxt=[z.mz&&z.mz.access,z.access&&z.access.txt].filter(Boolean);
+  h+=`<section><h3>${T('Acceso')}</h3>${accTxt.map(t=>`<div class="tx">${escH(t)}</div>`).join('')}${acHTML(z)}${acc.map(l=>`<div class="ln"><span>${escH(mzLabel(l))}</span><button data-go="${escH(l.id)}">${T('Ver en el mapa')}</button></div>`).join('')}${!accTxt.length&&!z.ac&&!acc.length?`<div class="k"><b style="font-size:14px">${T('Sin indicaciones cargadas')}</b></div>`:''}</section>`;
+  /* seguridad */
+  const ins=mzInside(z).filter(x=>x.type==='zone'&&(x.kind==='no'||x.kind==='warn'||x.kind==='ok'));
+  const hs=st?(X.hospitals[st.id]||[])[0]:null;const sec=[['marshal','Encargado / comisario'],['evac','Evacuación'],['capacity','Capacidad'],['notes','Observaciones']].filter(([k])=>z.mz&&z.mz[k]);
+  if(sec.length||ins.length||hs)h+=`<section><h3>${T('Seguridad')}</h3>${sec.map(([k,l])=>`<div class="ln"><span><b>${T(l)}:</b> ${escH(z.mz[k])}</span></div>`).join('')}${ins.map(x=>`<div class="ln"><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${(DZK[x.kind]||{}).c};margin-right:6px"></i>${escH(mzLabel(x))}</span><button data-go="${escH(x.id)}">${T('Ver')}</button></div>`).join('')}${hs?`<div class="ln"><span>✚ ${escH(hs.name||T('Hospital'))} · ${(hs.d/1000).toFixed(1).replace('.',',')} km</span><a href="https://www.google.com/maps/dir/?api=1&destination=${hs.p[1]},${hs.p[0]}" target="_blank" rel="noopener">${T('Llegar')}</a></div>`:''}</section>`;
+  if(z.desc)h+=`<section><h3>${T('Información')}</h3><div class="tx">${escH(z.desc)}</div></section>`;
+  /* acciones */
+  h+=`<section class="act"><a class="pri" href="https://www.google.com/maps/dir/?api=1&destination=${z.coords[1]},${z.coords[0]}&travelmode=driving" target="_blank" rel="noopener">Google Maps</a><a href="mapsme://map?v=1&ll=${z.coords[1]},${z.coords[0]}&n=${encodeURIComponent(z.title||'MZ')}">Maps.me</a><button data-plan-to="${escH(z.id)}">${T('Cómo llegar')}</button><button data-plan-from="${escH(z.id)}">${T('Ir desde acá a…')}</button></section>`;
+  $('mzfB').innerHTML=h;$('mzfB').scrollTop=0;
+  $('mzfB').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const it=DATA.items[b.dataset.go];if(!it)return;if(it.type==='media')return openMZF(it.id);const p=it.type==='zone'||it.type==='line'?it.coords[0]:it.coords;map.easeTo({center:p,zoom:Math.max(16,map.getZoom()),duration:600})});
+  $('mzfB').querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const p=DATA.items[b.dataset.ph];openX(`<h2>${escH(p.title||T('Foto de referencia'))}</h2><div class="sub">${p.mm?p.mm+' mm '+T('equivalente full frame'):''}${p.km!=null?' · km '+(+p.km).toFixed(2).replace('.',','):''}</div><div style="position:relative"><img src="${escH(p.path)}" alt="" style="width:100%;display:block;border-radius:10px">${SMPRESS.arrowSVG(p.arrow,p.arrowAR)}</div>${p.desc?`<div class="gt" style="margin-top:8px">${escH(p.desc)}</div>`:''}`)});
+  window.SMI18N&&SMI18N.apply($('mzf'))}
+/* los pines de MZ abren la ficha */
+{const _dd2=drawData;drawData=function(){_dd2.apply(this,arguments);Object.entries(mzMarkers||{}).forEach(([id,m])=>{m.setPopup(null);const e=m.getElement();e.style.cursor='pointer';e.onclick=ev=>{ev.stopPropagation();openMZF(id)};e.setAttribute('role','button');e.setAttribute('tabindex','0');e.onkeydown=ev=>{if(ev.key==='Enter')openMZF(id)}});if(MZF&&DATA.items[MZF])renderMZF(DATA.items[MZF])}}
+/* el selector de tramo: cada tramo se despliega y muestra sus Media Zones */
+openStages=function(){const MZ=dItems().filter(i=>i.type==='media'&&i.coords);const tot=STAGES.reduce((a,s)=>a+s.len,0);
+  const chev='<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const rows=STAGES.map(s=>{const mz=MZ.filter(z=>z.stage===s.id).sort((a,b)=>(a.km??0)-(b.km??0)),v=liveOf(s.id),S=v&&v.s&&v.s!=='ok'?SMPRESS.STATUS[v.s]:null,on=!ALLV&&cur&&cur.id===s.id,r=ROUTES.meta[s.id];
+    return `<button type="button" data-st="${escH(s.id)}" class="${on?'on':''}" ${mz.length?`aria-expanded="${on}" aria-controls="acc-${escH(s.id)}"`:''}><span class="s1">${escH(s.id)}</span><span class="s3">${escH(s.name)}${S?` <span style="background:${S.c};color:#0D0D0D;border-radius:5px;padding:0 5px;font-size:11.5px">${escH(T(S.l))}</span>`:''}</span><span class="s2">${s.len.toFixed(1).replace('.',',')} km${mz.length?' · '+mz.length+' MZ':''}${r?' · '+String(r.km).replace('.',',')+' km '+T('desde asistencia'):''}</span>${mz.length?chev:''}</button>
+      ${mz.length?`<div class="acc ${on?'on':''}" id="acc-${escH(s.id)}">${mz.map(z=>{const pk=z.mz&&z.mz.parking,ph=dItems().filter(i=>i.type==='photo'&&i.path&&i.coords&&dist(i.coords,z.coords)<=(z.radius||300)+150).length;
+        return `<button type="button" data-mzf="${escH(z.id)}"><span class="mzt">${FLAGH}${escH(z.title||'MZ')}</span><span class="s3">km ${z.km!=null?(+z.km).toFixed(1).replace('.',','):'—'}${z.ac&&z.ac.isnew?' · '+T('NUEVO'):''}</span><span class="s2">${[ph?ph+' '+T(ph===1?'foto':'fotos'):'',pk?T('estacionamiento'):'',z.signal?T(sigTxt(z.signal)):''].filter(Boolean).join(' · ')||T('Ver ficha')}</span></button>`}).join('')}<button type="button" class="all" data-stgo="${escH(s.id)}">${T('Ver el tramo completo')}</button></div>`:''}`}).join('');
+  openX(`<h2>${T('Elegir tramo')}</h2><div class="sub">${T('Tocá un tramo para ver sus Media Zones. Tocá una Media Zone para ir a ese lugar y ver su ficha.')}</div><div class="stl">
+    <button type="button" data-stgo="ALL" class="${ALLV?'on':''}"><span class="s1">${T('Ver todos')}</span><span class="s3">${T('Carrera completa')}</span><span class="s2">${STAGES.length} ${T('tramos')} · ${tot.toFixed(1).replace('.',',')} km · ${MZ.length} Media Zones</span></button>${rows}</div>`,bx=>{
+    bx.querySelectorAll('[data-st]').forEach(x=>x.onclick=()=>{const acc=$('acc-'+x.dataset.st);if(!acc){closeX();select(x.dataset.st);return}const open=!acc.classList.contains('on');acc.classList.toggle('on',open);x.setAttribute('aria-expanded',open)});
+    bx.querySelectorAll('[data-stgo]').forEach(x=>x.onclick=()=>{closeX();closeMZF();select(x.dataset.stgo)});
+    bx.querySelectorAll('[data-mzf]').forEach(x=>x.onclick=()=>openMZF(x.dataset.mzf))})};
+$('stBtn').onclick=()=>openStages();
+{const _sel=select;select=async function(id){if(MZF&&DATA.items[MZF]&&DATA.items[MZF].stage!==id)closeMZF();return _sel.apply(this,arguments)}}
+
+/* =====================================================================
+   TIPOS DE LUGAR Y FILTROS: estrellas, tipo (salto, vado, ese, paisaje,
+   acceso cercano…) y tramo. Se pueden aplicar también al mapa
+   ===================================================================== */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.spc{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.spc span{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--edge);border-radius:7px;padding:2px 7px;font:800 12px Archivo,Inter,sans-serif;background:var(--card);color:#0D0D0D}
+.spc .rk{background:#0D0D0D;color:#FFB020;border-color:#0D0D0D}
+.fl{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.fl .row2{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fl .lb{font:900 11.5px Archivo,Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);width:100%}
+.fl button{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 11px;border:2px solid var(--edge);border-radius:10px;background:var(--card);color:var(--ink);font:800 13px Archivo,Inter,sans-serif;cursor:pointer}
+.fl button.on{background:var(--inkbg);color:#fff}
+.fl button.st.on{background:var(--orange);color:var(--ink)}
+.pl{display:flex;flex-direction:column;gap:6px}
+.pl button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;text-align:left;border:2px solid var(--edge);background:var(--card);border-radius:12px;padding:8px 10px;cursor:pointer;color:var(--ink);min-height:58px}
+.pl .th{width:56px;height:42px;border-radius:7px;object-fit:cover;grid-row:1/3;background:#0D0D0D}
+.pl .ic{width:56px;height:42px;border-radius:7px;grid-row:1/3;display:grid;place-items:center;background:var(--fill)}
+.pl .t1{font:800 14px/1.2 Archivo,Inter,sans-serif;grid-column:2;grid-row:1}.pl .t2{grid-column:2;grid-row:2;font:600 12.5px/1.3 Archivo,Inter,sans-serif;color:var(--mute);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.pl .rk{grid-row:1/3;grid-column:3;font:900 14px Archivo,Inter,sans-serif;color:var(--orange);white-space:nowrap}
+#fltOn{display:none;align-items:center;gap:6px}
+body.fltOn #fltOn{display:inline-flex}
+</style>`);
+function spotChips(ks,rank){return `<div class="spc">${ks.map(k=>`<span>${SMPRESS.spotIcon(k,15)}${escH(T(SMPRESS.SPOTS[k].l))}</span>`).join('')}${rank?`<span class="rk">${'★'.repeat(rank)}</span>`:''}</div>`}
+let FILT={stars:0,types:[],stage:'',map:false};try{Object.assign(FILT,JSON.parse(localStorage.getItem('sma-filt')||'{}'))}catch(e){}
+const rankable=i=>i.type==='media'||i.type==='photo'||(i.type==='point'&&i.kind==='foto');
+function matchF(i,all){if((FILT.stars||0)>0&&(i.rank||0)<FILT.stars)return false;if(FILT.types.length){const ks=SMPRESS.spotsOf(i,all);if(!FILT.types.every(t=>ks.includes(t)))return false}return true}
+function passFilt(i){if(!FILT.map||!rankable(i))return true;if(!FILT.stars&&!FILT.types.length)return true;return matchF(i,dItems())}
+const saveF=()=>{try{localStorage.setItem('sma-filt',JSON.stringify(FILT))}catch(e){};document.body.classList.toggle('fltOn',FILT.map&&(FILT.stars>0||FILT.types.length>0))};
+function openPlaces(){const all=dItems();
+  const draw=()=>{const list=all.filter(i=>rankable(i)&&i.coords&&(!FILT.stage||i.stage===FILT.stage)&&matchF(i,all)).sort((a,b)=>(b.rank||0)-(a.rank||0)||STAGES.findIndex(s=>s.id===a.stage)-STAGES.findIndex(s=>s.id===b.stage)||(a.km??0)-(b.km??0));
+    const photoNear=i=>i.type==='photo'?i:all.find(p=>p.type==='photo'&&p.path&&p.coords&&dist(p.coords,i.coords)<=(i.radius||120));
+    $('plL').innerHTML=list.length?list.map(i=>{const ks=SMPRESS.spotsOf(i,all),ph=photoNear(i);
+      return `<button type="button" data-pl="${escH(i.id)}">${ph&&ph.path?`<img class="th" src="${escH(ph.path)}" alt="" loading="lazy">`:`<span class="ic">${i.type==='media'?FLAGH:SMPRESS.spotIcon(ks[0]||'paisaje',24)}</span>`}<span class="t1">${escH(i.type==='media'?(i.title||'MZ')+' · Media Zone':(i.title||T('Punto de foto recomendado')))}</span><span class="t2">${escH(i.stage||'')}${i.km!=null?' · km '+(+i.km).toFixed(1).replace('.',','):''}${ks.length?' · '+ks.map(k=>SMPRESS.spotIcon(k,14)).join(''):''}</span><span class="rk">${i.rank?'★'.repeat(i.rank):''}</span></button>`}).join('')
+      :`<div class="pv info">${T('Ningún lugar cumple el filtro. Probá con menos estrellas o menos tipos.')}</div>`;
+    $('plN').textContent=list.length+' '+T(list.length===1?'lugar':'lugares');
+    $('plL').querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>goPlace(b.dataset.pl));window.SMI18N&&SMI18N.apply($('plL'))};
+  openX(`<h2>${T('Lugares para fotografiar')}</h2><div class="sub">${T('Filtrá por tramo, estrellas y tipo de lugar. Tocá uno para ir.')}</div>
+   <div class="fl"><div class="row2"><span class="lb">${T('Tramo')}</span><select id="plS" style="flex:1;min-height:44px"><option value="">${T('Todos los tramos')}</option>${STAGES.map(s=>`<option value="${escH(s.id)}" ${FILT.stage===s.id?'selected':''}>${escH(s.id)} · ${escH(s.name)}</option>`).join('')}</select></div>
+    <div class="row2"><span class="lb">${T('Estrellas')}</span>${[0,3,4,5].map(n=>`<button type="button" class="st ${FILT.stars===n?'on':''}" data-fs="${n}" aria-pressed="${FILT.stars===n}">${n?'★'.repeat(n)+(n<5?' +':''):T('Todas')}</button>`).join('')}</div>
+    <div class="row2"><span class="lb">${T('Tipo de lugar')}</span>${Object.entries(SMPRESS.SPOTS).map(([k,v])=>`<button type="button" data-ft="${k}" class="${FILT.types.includes(k)?'on':''}" aria-pressed="${FILT.types.includes(k)}">${SMPRESS.spotIcon(k,17)}${escH(T(v.l))}</button>`).join('')}</div>
+    <div class="row2" style="justify-content:space-between"><b id="plN"></b><label style="display:flex;align-items:center;gap:8px;font:700 13.5px Archivo,Inter,sans-serif">${T('Mostrar solo estos en el mapa')}<input type="checkbox" class="tg" id="plM" ${FILT.map?'checked':''}></label></div></div>
+   <div class="pl" id="plL"></div>`,b=>{
+    $('plS').onchange=e=>{FILT.stage=e.target.value;saveF();draw()};
+    b.querySelectorAll('[data-fs]').forEach(x=>x.onclick=()=>{FILT.stars=+x.dataset.fs;b.querySelectorAll('[data-fs]').forEach(y=>{y.classList.toggle('on',y===x);y.setAttribute('aria-pressed',y===x)});saveF();draw();drawData()});
+    b.querySelectorAll('[data-ft]').forEach(x=>x.onclick=()=>{const k=x.dataset.ft;FILT.types=FILT.types.includes(k)?FILT.types.filter(t=>t!==k):[...FILT.types,k];x.classList.toggle('on');x.setAttribute('aria-pressed',x.classList.contains('on'));saveF();draw();drawData()});
+    $('plM').onchange=e=>{FILT.map=e.target.checked;saveF();drawData()};draw()})}
+function goPlace(id){const it=DATA.items[id];if(!it)return;if(it.type==='media')return openMZF(id);closeX();closeMZF();
+  const fly=()=>{map.easeTo({center:it.coords,zoom:Math.max(16,map.getZoom()),pitch:0,duration:800});setTimeout(()=>{const m=(dMarkers||[]).find(mm=>mm._smid===id);if(m&&m.getPopup()&&!m.getPopup().isOpen())m.togglePopup()},850)};
+  if(it.stage&&(!cur||cur.id!==it.stage))select(it.stage).then(()=>setTimeout(fly,200));else fly()}
+/* marcar cada marcador con su id para poder abrir su popup desde la lista */
+{const _dd3=drawData;drawData=function(){_dd3.apply(this,arguments);const L=dItems().filter(i=>i.type!=='media'&&i.type!=='zone'&&i.type!=='line'&&i.coords);(dMarkers||[]).forEach(m=>{if(m._smid)return;const ll=m.getLngLat();const it=L.find(i=>Math.abs(i.coords[0]-ll.lng)<1e-9&&Math.abs(i.coords[1]-ll.lat)<1e-9);if(it)m._smid=it.id})}}
+$('cEnt').insertAdjacentHTML('beforebegin',`<button id="cPl">${T('Lugares')} ★</button>`);$('cPl').onclick=openPlaces;
+document.body.insertAdjacentHTML('beforeend',`<button id="fltOn" type="button" class="glass" style="position:absolute;z-index:4;left:50%;transform:translateX(-50%);top:auto;bottom:auto;padding:6px 12px;font:800 13px Archivo,Inter,sans-serif;cursor:pointer"></button>`);
+function fltBadge(){const b=$('fltOn');b.innerHTML=`${T('Filtro en el mapa')}: ${FILT.stars?'★'+FILT.stars+'+ ':''}${FILT.types.map(k=>SMPRESS.spotIcon(k,14)).join('')} <span style="margin-left:4px">✕</span>`;
+  const m=$('mini');b.style.top=(m.offsetParent?Math.round(m.getBoundingClientRect().bottom+8):10)+'px';b.setAttribute('aria-label',T('Quitar el filtro del mapa'))}
+$('fltOn').onclick=()=>{FILT.map=false;saveF();drawData()};
+new MutationObserver(()=>{if(document.body.classList.contains('fltOn'))fltBadge()}).observe(document.body,{attributes:true,attributeFilter:['class']});
+try{new ResizeObserver(()=>{if(document.body.classList.contains('fltOn'))fltBadge()}).observe($('mini'))}catch(e){}
+saveF();
+/* íconos y estrellas también en la ficha de Media Zone y en la lista de cada tramo */
+{const _r=renderMZF;renderMZF=function(z){_r(z);const ks=SMPRESS.spotsOf(z,dItems());document.querySelectorAll('#mzf .hd .spc').forEach(x=>x.remove());if(ks.length||z.rank)$('mzfS').insertAdjacentHTML('afterend',spotChips(ks,z.rank));window.SMI18N&&SMI18N.apply($('mzf'))}}
+{const _os=openStages;openStages=function(){_os();const all=dItems();document.querySelectorAll('.stl [data-mzf]').forEach(b=>{const z=DATA.items[b.dataset.mzf];if(!z)return;const ks=SMPRESS.spotsOf(z,all);
+  if(ks.length||z.rank)b.querySelector('.s2').insertAdjacentHTML('afterbegin',`${z.rank?`<b style="color:var(--orange)">${'★'.repeat(z.rank)}</b> `:''}${ks.map(k=>SMPRESS.spotIcon(k,14)).join('')} `)});
+  const sb=document.querySelector('#xsB .sub');if(sb)sb.insertAdjacentHTML('afterend',`<button type="button" id="toPl" style="margin:-4px 0 10px;border:2px solid var(--edge);border-radius:10px;background:var(--orange);color:var(--ink);font:800 13.5px Archivo,Inter,sans-serif;min-height:42px;padding:0 12px;cursor:pointer">★ ${T('Filtrar lugares por estrellas y tipo')}</button>`);
+  $('toPl')&&($('toPl').onclick=openPlaces);window.SMI18N&&SMI18N.apply($('xsB'))}}
+$('stBtn').onclick=()=>openStages();
+
 }
 </script>
 <style>
 .pin{width:32px;height:32px;border-radius:50%;background:rgba(15,17,20,.8);border:2px solid var(--c);display:grid;place-items:center;color:var(--c);font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.5)}
 .flag{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 13px 'Space Grotesk';box-shadow:0 2px 8px rgba(0,0,0,.6)}
-.flag.start{background:#fff;color:#111}.flag.svc{width:34px;background:#00A4AA;color:#032b27;font-size:12px}.flag.fin{background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/10px 10px;color:transparent;border:2px solid #fff}
+.flag.start{background:var(--card);color:#111}.flag.svc{width:34px;background:#00A4AA;color:#032b27;font-size:12px}.flag.fin{background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/10px 10px;color:transparent;border:2px solid #fff}
 .sunmk{pointer-events:none;filter:drop-shadow(0 0 6px rgba(255,204,51,.8))}
 .hdot{width:14px;height:14px;border-radius:50%;background:#00A4AA;border:2px solid #fff;pointer-events:none;position:relative}
 .hdot::after{content:attr(data-t);position:absolute;left:18px;top:-6px;white-space:nowrap;background:rgba(15,17,20,.85);color:#fff;font:12px Inter;padding:3px 7px;border-radius:7px}
@@ -1905,7 +2100,7 @@ updStBtn();
 /* ---- v1.9: mapa despejado. Barra compacta arriba, panel completo a pedido, sol y perfil con botón ---- */
 #mini{position:absolute;top:14px;left:14px;width:400px;max-width:calc(100% - 28px);z-index:3;padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center}
 #mini .mlogo{display:none;height:30px;width:auto}
-#miniStage{width:100%;background:var(--fill);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px;font-weight:600;color:var(--ink);color-scheme:light;min-height:40px}
+#miniStage{width:100%;background:var(--fill);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px;font-weight:600;color:var(--ink);color-scheme:dark;min-height:40px}
 #miniOpen{border:1px solid var(--line);background:var(--fill);border-radius:10px;min-height:40px;padding:0 12px;font-weight:600;cursor:pointer;color:var(--ink)}
 #miniSum{grid-column:1/-1;font-size:12.5px;color:var(--mute);line-height:1.35}
 #miniSum b{color:var(--ink)}
@@ -1945,25 +2140,25 @@ body.sunOff #prof{bottom:14px!important}
 }
 </style>
 <style>/* ===== Estética B · señalética de campo, paleta FIA South American Rally Championship ===== */
-:root{--glass:#ffffff;--line:#D3D8DA;--ink:#0D0D0D;--mute:#4D5559;--cyan:#00A4AA;--cyan-ink:#00777C;--orange:#F26B1D;--fill:#EEF1F2;--fill2:#E1E6E8;--edge:#0D0D0D;--ok:#1FA650;--no:#E4002B;--warn:#F2B200}
+:root{--glass:#ffffff;--line:#D3D8DA;--ink:#0D0D0D;--mute:#4D5559;--cyan:#00A4AA;--cyan-ink:#00777C;--orange:#22C3C9;--fill:#EEF1F2;--fill2:#E1E6E8;--edge:#0D0D0D;--ok:#1FA650;--no:#E4002B;--warn:#F2B200}
 html,body{background:#E7EBEC!important;color:var(--ink)!important;font-family:Archivo,Inter,system-ui,sans-serif!important}
 button,select,input,textarea{font-family:Archivo,Inter,system-ui,sans-serif}
-.glass{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:2px solid var(--edge)!important;border-radius:14px!important;box-shadow:0 2px 0 var(--edge),0 8px 22px rgba(0,0,0,.16)!important;color:var(--ink)}
+.glass{background:var(--card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:2px solid var(--edge)!important;border-radius:14px!important;box-shadow:0 8px 22px rgba(0,0,0,.16)!important;color:var(--ink)}
 h1,h2,h3{font-family:Archivo,Inter,sans-serif!important;font-weight:800!important;letter-spacing:-.01em}
 b,strong{font-weight:800}
-.maplibregl-popup-content{background:#fff!important;color:var(--ink)!important;border:2px solid var(--edge);border-radius:12px!important;box-shadow:0 2px 0 var(--edge),0 10px 26px rgba(0,0,0,.28)!important;font-family:Archivo,Inter,sans-serif!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.maplibregl-popup-content{background:var(--card)!important;color:var(--ink)!important;border:2px solid var(--edge);border-radius:12px!important;box-shadow:0 10px 26px rgba(0,0,0,.28)!important;font-family:Archivo,Inter,sans-serif!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .maplibregl-popup-close-button{color:var(--ink)!important;font-size:22px;width:36px;height:36px}
-.maplibregl-ctrl-group{border:2px solid var(--edge)!important;border-radius:12px!important;box-shadow:0 2px 0 var(--edge)!important;background:#fff!important;overflow:hidden}
-.maplibregl-ctrl-group button{width:40px!important;height:40px!important;background-color:#fff}
+.maplibregl-ctrl-group{border:2px solid var(--edge)!important;border-radius:12px!important;box-shadow:none!important;background:var(--card)!important;overflow:hidden}
+.maplibregl-ctrl-group button{width:40px!important;height:40px!important;background-color:var(--card)}
 .maplibregl-ctrl-group button+button{border-top:1px solid var(--line)!important}
 .maplibregl-ctrl-group button.on,.smctl button.on{background:var(--orange)!important}
 .maplibregl-ctrl-attrib{font-family:Inter,system-ui,sans-serif}
 .tg{background:var(--fill2)!important;border:1.5px solid var(--edge)}
-.tg::after{background:#fff;border:1.5px solid var(--edge);top:2px!important;left:2px}
+.tg::after{background:var(--card);border:1.5px solid var(--edge);top:2px!important;left:2px}
 .tg:checked{background:var(--cyan)!important}
 .tg:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--orange)!important;outline-offset:2px}
-input[type=date],input[type=time],input[type=text],input[type=search],input[type=number],select,textarea{color-scheme:light}
-#tmsig{position:fixed;left:50%;bottom:4px;transform:translateX(-50%);z-index:4;font:600 11px Archivo,Inter,sans-serif;color:var(--ink);background:rgba(255,255,255,.92);border:1.5px solid var(--edge);border-radius:999px;padding:2px 10px;white-space:nowrap;pointer-events:auto;text-decoration:none}
+input[type=date],input[type=time],input[type=text],input[type=search],input[type=number],select,textarea{color-scheme:dark}
+#tmsig{position:fixed;left:50%;bottom:4px;transform:translateX(-50%);z-index:4;font:600 11px Archivo,Inter,sans-serif;color:var(--ink);background:rgba(16,19,20,.72);border:1.5px solid var(--edge);border-radius:999px;padding:2px 10px;white-space:nowrap;pointer-events:auto;text-decoration:none}
 #tmsig b{font-weight:900;letter-spacing:.01em}
 /* ---- etiquetas sobre el mapa: tarjetas negras de alto contraste ---- */
 .stlab{background:#0D0D0D!important;color:#fff!important;border:2px solid #fff!important;font-family:Archivo,Inter,sans-serif!important;font-weight:800!important}
@@ -1975,22 +2170,22 @@ input[type=date],input[type=time],input[type=text],input[type=search],input[type
 #stinfo b,#sunread b,.pass .out b,.kpi b{color:var(--ink)!important;font-family:Archivo,Inter,sans-serif!important;font-weight:900!important}
 .sec{border-top:2px solid var(--fill2)!important}
 .sec h2{color:var(--ink)!important;font-size:12px!important;letter-spacing:.06em;text-transform:uppercase}
-#stages button,#chips button,#chips select,#miniOpen,#miniMin,.rot button,#sheet .opt button,#plan select,#xs input,#xs select{border:2px solid var(--edge)!important;background:#fff!important;color:var(--ink)!important;font-weight:800!important;border-radius:10px!important}
-#stages button.on{background:var(--ink)!important;color:#fff!important}
+#stages button,#chips button,#chips select,#miniOpen,#miniMin,.rot button,#sheet .opt button,#plan select,#xs input,#xs select{border:2px solid var(--edge)!important;background:var(--card)!important;color:var(--ink)!important;font-weight:800!important;border-radius:10px!important}
+#stages button.on{background:var(--inkbg)!important;color:#fff!important}
 #chips button{min-height:40px!important;padding:0 12px!important}
 #chips #cGuide{background:var(--cyan)!important}
 #panel .pdfb{border:2px solid var(--edge)!important;background:var(--cyan)!important;color:var(--ink)!important;font-weight:800!important;border-radius:10px!important;min-height:48px!important}
-#panel .pdfb+.pdfb{background:#fff!important}
+#panel .pdfb+.pdfb{background:var(--card)!important}
 .kpi{background:var(--fill)!important;border:0!important;border-radius:10px!important}
 .pass{background:var(--fill)!important;border:0!important;border-radius:10px!important}
-.pass input,#plan select{background:#fff!important;border:2px solid var(--edge)!important;color:var(--ink)!important;color-scheme:light!important}
+.pass input,#plan select{background:var(--card)!important;border:2px solid var(--edge)!important;color:var(--ink)!important;color-scheme:dark!important}
 .pv.info{background:var(--fill)!important;border:0!important}
-.pv.warn{background:#FFF1D6!important;border:2px solid var(--warn)!important}
+.pv.warn{background:rgba(255,176,32,.14)!important;border:2px solid var(--warn)!important}
 .pv.bad{background:#FDE3E6!important;border:2px solid var(--no)!important}
 .pv.ok{background:#E2F5EA!important;border:2px solid var(--ok)!important}
 /* barra de arriba */
 #mini{padding:10px!important;gap:8px!important}
-#miniStage{border:0!important;background:transparent!important;color:var(--ink)!important;font:900 22px/1.1 Archivo,Inter,sans-serif!important;padding:0 4px!important;min-height:44px!important;color-scheme:light!important}
+#miniStage{border:0!important;background:transparent!important;color:var(--ink)!important;font:900 22px/1.1 Archivo,Inter,sans-serif!important;padding:0 4px!important;min-height:44px!important;color-scheme:dark!important}
 #miniSum{color:var(--mute)!important;font-size:13.5px!important}
 #miniSum b{color:var(--ink)!important}
 #miniSum .mzc{background:var(--cyan)!important;color:var(--ink)!important;border:2px solid var(--edge)!important;font-weight:800!important;border-radius:8px!important;padding:3px 8px!important}
@@ -1999,41 +2194,41 @@ input[type=date],input[type=time],input[type=text],input[type=search],input[type
 .mb2 span{display:block;font:800 11.5px/1.2 Archivo,Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase}
 .mb2 b{display:block;font:900 32px/1.05 Archivo,Inter,sans-serif;letter-spacing:-.01em}
 .mb2 .or{background:var(--orange);color:var(--ink)}
-.mb2 .bk{background:var(--ink);color:#fff}.mb2 .bk span{color:#22C3C9}
+.mb2 .bk{background:var(--inkbg);color:#fff}.mb2 .bk span{color:#22C3C9}
 .mrow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:700 13.5px Archivo,Inter,sans-serif;color:var(--mute)}
 .mrow b{color:var(--ink)}
 .mps{display:flex;gap:6px;margin:0 0 8px}
-.mps button{border:2px solid var(--edge);background:#fff;color:var(--ink);border-radius:8px;font:800 12.5px Archivo,Inter,sans-serif;min-height:32px;padding:0 10px;cursor:pointer}
-.mps button.on{background:var(--ink);color:#fff}
-#live{background:var(--ink)!important;color:#fff!important;border:0!important;border-radius:10px!important;font:800 14px/1.3 Archivo,Inter,sans-serif!important;padding:9px 12px!important}
+.mps button{border:2px solid var(--edge);background:var(--card);color:var(--ink);border-radius:8px;font:800 12.5px Archivo,Inter,sans-serif;min-height:32px;padding:0 10px;cursor:pointer}
+.mps button.on{background:var(--inkbg);color:#fff}
+#live{background:var(--inkbg)!important;color:#fff!important;border:0!important;border-radius:10px!important;font:800 14px/1.3 Archivo,Inter,sans-serif!important;padding:9px 12px!important}
 /* barra de horas */
-#tbPlay{background:var(--ink)!important;color:var(--orange)!important}
+#tbPlay{background:var(--inkbg)!important;color:var(--orange)!important}
 #tbTime{font:900 28px/1 Archivo,Inter,sans-serif!important;color:var(--ink)}
 #tbRange{accent-color:var(--orange)!important}
 #tbMarks span{background:var(--cyan)!important;color:var(--ink)!important;font-family:Archivo,Inter,sans-serif!important;font-weight:800!important;border:1.5px solid var(--edge)}
 #tbMarks i{background:var(--cyan)!important}
 #tbScale{font-weight:700}
 /* botones de abajo */
-#cbtn{background:#fff!important;color:var(--ink)!important;border:2px solid var(--edge)!important;box-shadow:0 2px 0 var(--edge),0 8px 22px rgba(0,0,0,.18)!important;font-weight:800!important}
+#cbtn{background:var(--card)!important;color:var(--ink)!important;border:2px solid var(--edge)!important;box-shadow:0 8px 22px rgba(0,0,0,.18)!important;font-weight:800!important}
 #cbtn svg{stroke:var(--ink)!important;color:var(--ink)}
-#sos{border:2px solid var(--edge)!important;background:var(--no)!important;box-shadow:0 2px 0 var(--edge),0 8px 22px rgba(0,0,0,.22)!important;font-family:Archivo,Inter,sans-serif!important;font-weight:900!important}
+#sos{border:2px solid var(--edge)!important;background:var(--no)!important;box-shadow:0 8px 22px rgba(0,0,0,.22)!important;font-family:Archivo,Inter,sans-serif!important;font-weight:900!important}
 /* hojas: contactos, guía, traslados */
 .ct.row:hover{background:var(--fill)!important}
-.ct a{color:var(--ink)!important;background:#fff!important;border:2px solid var(--edge)!important;font-weight:800!important}
+.ct a{color:var(--ink)!important;background:var(--card)!important;border:2px solid var(--edge)!important;font-weight:800!important}
 .ct a.wa,.grpbtn{background:#1FA650!important;color:#fff!important;border:2px solid var(--edge)!important}
 .ct.em a{background:var(--no)!important;color:#fff!important}
 #sheet .x,#plan .x,#xs .x{color:var(--ink)!important}
 #xs h3,#xs .rl li span{color:var(--cyan-ink)!important}
 #xs .pck div{background:var(--fill)!important}#xs .pck .hot{background:var(--orange)!important;border:0!important}#xs .pck .hot span{color:var(--ink)!important}
-#xs .pc{background:#fff!important;border:2px solid var(--fill2)!important}
-#xs .en .n{background:var(--ink)!important;color:#fff!important}#xs .en .t{color:var(--orange)!important}#xs .en button{color:var(--orange)!important}
+#xs .pc{background:var(--card)!important;border:2px solid var(--fill2)!important}
+#xs .en .n{background:var(--inkbg)!important;color:#fff!important}#xs .en .t{color:var(--orange)!important}#xs .en button{color:var(--orange)!important}
 #xs .sv a{color:var(--cyan-ink)!important}
 #xs th{color:var(--mute)!important}
 #plan .go{background:var(--cyan)!important;color:var(--ink)!important;border:2px solid var(--edge)!important;font-weight:800!important}
 .mzl button{background:var(--cyan)!important;color:var(--ink)!important;border:2px solid var(--edge)!important;font-weight:800!important}
 .mzpin{background:var(--cyan)!important;color:var(--ink)!important;border:2px solid var(--edge)!important;font-family:Archivo,Inter,sans-serif!important;font-weight:900!important}
 .mzpin svg{stroke:var(--ink)!important}
-#cleanOff{background:#fff!important;color:var(--ink)!important;border:2px solid var(--edge)!important;font-weight:800!important}
+#cleanOff{background:var(--card)!important;color:var(--ink)!important;border:2px solid var(--edge)!important;font-weight:800!important}
 #cleanOff svg{stroke:var(--ink)}
 /* la firma va debajo de todo: subimos lo que está pegado al borde de abajo */
 html body #tbar{bottom:34px!important}
@@ -2086,6 +2281,104 @@ html body.panelOpen .maplibregl-ctrl-bottom-left{left:352px}
   html body.panelOpen .maplibregl-ctrl-top-right,html body.panelOpen .maplibregl-ctrl-bottom-left,html body.panelOpen .maplibregl-ctrl-bottom-right,html body.panelOpen #tmsig{display:none!important}
   html body.panelOpen .maplibregl-ctrl-bottom-left{left:0}
 }
+
+/* ===== v4 · vidrio oscuro con acento cyan (va al final: pisa los colores de la estética B, no las posiciones) ===== */
+:root{--glass:rgba(16,19,20,.64);--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--ink:#F4F7F7;--inkbg:#050606;--mute:rgba(244,247,247,.68);--cyan:#00A4AA;--cyan-ink:#5FE3E8;--cyan2:#22C3C9;--orange:#00A4AA;--fill:rgba(255,255,255,.06);--fill2:rgba(255,255,255,.12);--edge:rgba(255,255,255,.16);--ok:#2BC46A;--no:#E5322D;--warn:#FFB020;--grad:linear-gradient(135deg,#1FCBD1,#00868C)}
+html,body{background:#0a0b0b!important;color:var(--ink)!important;font-family:Inter,Archivo,system-ui,sans-serif!important}
+button,select,input,textarea{font-family:Inter,Archivo,system-ui,sans-serif}
+h1,h2,h3{font-family:Inter,Archivo,sans-serif!important;letter-spacing:-.02em}
+.glass{background:var(--glass)!important;-webkit-backdrop-filter:blur(18px) saturate(1.3)!important;backdrop-filter:blur(18px) saturate(1.3)!important;border:1px solid var(--edge)!important;border-radius:24px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 34px rgba(0,0,0,.42)!important;color:var(--ink)}
+/* el mapa se oscurece arriba y abajo para que los paneles se lean; el centro queda limpio */
+.maplibregl-canvas-container::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(180deg,rgba(6,7,7,.62) 0%,rgba(6,7,7,.18) 24%,rgba(6,7,7,0) 38%,rgba(6,7,7,0) 64%,rgba(6,7,7,.28) 82%,rgba(6,7,7,.7) 100%)}
+@media(min-width:761px){.maplibregl-canvas-container::after{background:linear-gradient(90deg,rgba(6,7,7,.5) 0%,rgba(6,7,7,0) 22%,rgba(6,7,7,0) 74%,rgba(6,7,7,.5) 100%),linear-gradient(180deg,rgba(6,7,7,.45) 0%,rgba(6,7,7,0) 22%,rgba(6,7,7,0) 74%,rgba(6,7,7,.6) 100%)}}
+.maplibregl-marker{z-index:2}
+/* popups y controles del mapa */
+.maplibregl-popup-content{background:rgba(16,19,20,.86)!important;color:var(--ink)!important;border:1px solid var(--edge)!important;border-radius:18px!important;box-shadow:0 14px 34px rgba(0,0,0,.5)!important;-webkit-backdrop-filter:blur(18px)!important;backdrop-filter:blur(18px)!important;font-family:Inter,sans-serif!important}
+.maplibregl-popup-tip{border-top-color:rgba(16,19,20,.86)!important;border-bottom-color:rgba(16,19,20,.86)!important}
+.maplibregl-popup-close-button{color:var(--ink)!important}
+.maplibregl-ctrl-group{background:var(--glass)!important;border:1px solid var(--edge)!important;border-radius:16px!important;box-shadow:0 10px 26px rgba(0,0,0,.4)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.maplibregl-ctrl-group button{background-color:transparent!important}
+.maplibregl-ctrl-group button+button{border-top:1px solid var(--line)!important}
+.maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1)!important}
+.maplibregl-ctrl-group button.on,.smctl button.on{background:var(--cyan)!important}
+.maplibregl-ctrl-attrib{background:rgba(16,19,20,.7)!important;color:var(--mute)!important}
+.maplibregl-ctrl-attrib a{color:var(--mute)!important}
+.maplibregl-ctrl-scale{background:rgba(16,19,20,.7)!important;color:var(--ink)!important;border-color:var(--ink)!important}
+.tg{background:rgba(255,255,255,.18)!important;border:0!important}
+.tg::after{background:#fff!important;border:0!important}
+.tg:checked{background:var(--cyan)!important}
+.tg:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--cyan2)!important}
+input[type=date],input[type=time],input[type=text],input[type=search],input[type=number],input[type=password],select,textarea{color-scheme:dark!important}
+select option{background:#151819;color:#F4F7F7}
+#tmsig{background:rgba(16,19,20,.72)!important;border:1px solid var(--edge)!important;color:var(--mute)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#tmsig b{color:var(--ink)}
+.stlab{background:rgba(5,6,6,.82)!important;border:1px solid rgba(255,255,255,.3)!important;border-radius:999px!important}
+.stlab small{color:var(--cyan2)!important}
+/* mapa de fotógrafos */
+#stages button,#chips button,#chips select,#miniOpen,#miniMin,.rot button,#sheet .opt button,#plan select,#xs input,#xs select{border:1px solid var(--edge)!important;background:var(--card)!important;color:var(--ink)!important;font-weight:700!important;border-radius:999px!important}
+#miniOpen,#miniMin{border-radius:50%!important}
+#stages button.on,.mps button.on,#tabs button.on,.kinds button.on,#drawBar .seg button.on{background:var(--grad)!important;color:#fff!important;border-color:transparent!important}
+#chips #cGuide,#chips #cPl{background:rgba(0,164,170,.22)!important;color:var(--cyan-ink)!important;border-color:rgba(95,227,232,.35)!important}
+#panel .pdfb{background:var(--grad)!important;color:#fff!important;border:0!important;border-radius:999px!important}
+#panel .pdfb+.pdfb{background:var(--card)!important;border:1px solid var(--edge)!important}
+.kpi,.pass,.pv.info,.facts{background:var(--fill)!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:16px!important}
+.pass input,#plan select{background:var(--card)!important;border:1px solid var(--edge)!important;color:var(--ink)!important}
+.pv.warn{background:rgba(255,176,32,.14)!important;border:1px solid rgba(255,176,32,.6)!important}
+.pv.bad{background:rgba(229,50,45,.16)!important;border:1px solid rgba(229,50,45,.65)!important}
+.pv.ok{background:rgba(43,196,106,.14)!important;border:1px solid rgba(43,196,106,.6)!important}
+#miniStage{color:var(--ink)!important}
+#miniSum .mzc{background:var(--cyan)!important;color:#fff!important;border:0!important;border-radius:999px!important}
+.mb2>div{border-radius:18px!important}
+.mb2 .or{background:var(--grad)!important;color:#fff!important;box-shadow:0 8px 20px rgba(0,164,170,.3)}
+.mb2 .or span{color:rgba(255,255,255,.88)!important}
+#miniSum .mb2 .or b{color:#fff!important}
+.mb2 .bk{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.1)}
+.mb2 .bk span{color:var(--mute)!important}
+.mps button{border:1px solid var(--edge)!important;background:var(--card)!important;color:var(--ink)!important;border-radius:999px!important}
+#live{background:rgba(5,6,6,.85)!important;border:1px solid var(--edge)!important;border-radius:16px!important}
+#tbPlay{background:var(--grad)!important;color:#fff!important}
+#tbTime{color:var(--ink)!important}
+#tbRange{accent-color:var(--cyan2)!important}
+#tbMarks span{background:var(--cyan)!important;color:#fff!important;border:0!important}
+#sos{border:3px solid rgba(255,255,255,.85)!important;background:var(--no)!important;box-shadow:0 8px 24px rgba(229,50,45,.45)!important}
+html body #cbtn{border:0!important;box-shadow:0 8px 20px rgba(31,166,80,.4)!important}
+html body #cbtn b{background:var(--cyan2)!important;color:#fff!important;border:2px solid #0a0b0b!important}
+.ct.row:hover{background:var(--fill)!important}
+.ct a{color:var(--ink)!important;background:var(--card)!important;border:1px solid var(--edge)!important;border-radius:999px!important}
+.ct a.wa,.grpbtn{background:#1FA650!important;color:#fff!important;border:0!important}
+.ct.em a{background:var(--no)!important;color:#fff!important;border:0!important}
+#xs h3,#xs .rl li span,#xs .sv a{color:var(--cyan-ink)!important}
+#xs .pck div{background:var(--fill)!important}#xs .pck .hot{background:var(--grad)!important}#xs .pck .hot span{color:#fff!important}
+#xs .pc{background:var(--fill)!important;border:1px solid rgba(255,255,255,.08)!important}
+#xs .en .n{background:var(--cyan)!important;color:#fff!important}#xs .en .t,#xs .en button{color:var(--cyan-ink)!important}
+#plan .go,.mzl button{background:var(--grad)!important;color:#fff!important;border:0!important;border-radius:999px!important}
+.mzpin{background:var(--cyan)!important;color:#fff!important;border:2px solid rgba(255,255,255,.9)!important;box-shadow:0 6px 16px rgba(0,164,170,.5)!important;border-radius:999px!important}
+.mzpin svg{stroke:#fff!important}
+#cleanOff{background:var(--glass)!important;color:var(--ink)!important;border:1px solid var(--edge)!important}
+#cleanOff svg{stroke:var(--ink)!important}
+#codasur{background:#000!important;border:1px solid var(--edge)!important}
+/* panel editor */
+input[type=text],input[type=time],input[type=number],input[type=password],input[type=date],textarea,select{background:var(--card)!important;border:1px solid var(--edge)!important;color:var(--ink)!important;border-radius:12px!important}
+.btn{border:1px solid var(--edge)!important;background:var(--card)!important;color:var(--ink)!important;border-radius:999px!important}
+.btn:hover{background:var(--fill2)!important}
+.btn.pri{background:var(--grad)!important;color:#fff!important;border:0!important}
+.btn.red{background:rgba(229,50,45,.18)!important;border-color:rgba(229,50,45,.6)!important}
+#stageSel{background:var(--glass)!important;border:1px solid var(--edge)!important;box-shadow:0 10px 26px rgba(0,0,0,.4)!important;color:var(--ink)!important;-webkit-backdrop-filter:blur(18px)!important;backdrop-filter:blur(18px)!important}
+#tools button{color:var(--ink)!important}
+#tools button.on,#field .draw button.on{background:var(--grad)!important;color:#fff!important;border:0!important}
+#tools button.on svg{stroke:#fff}
+#tabs button{border-radius:999px!important}
+.kinds button,#field .draw button{border:1px solid var(--edge)!important;background:var(--card)!important;color:var(--ink)!important;border-radius:999px!important}
+.chip{border:1px solid var(--edge)!important}
+.banner{background:rgba(0,164,170,.16)!important;border:1px solid rgba(95,227,232,.45)!important}
+.stars button{color:#FFB020!important}
+.flag.svc{background:var(--cyan)!important;color:#fff!important}
+#sideTg,#fMin{background:var(--glass)!important;color:var(--ink)!important;border:1px solid var(--edge)!important}
+.sc button{background:var(--fill)!important}
+.fsig{color:var(--mute)!important}
+#tabs{gap:2px!important;padding:6px!important}
+#tabs button{flex:1 1 auto!important;min-width:0!important;padding:8px 7px!important;font-size:12.5px!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+#tabs .x{flex:0 0 40px!important}
 </style>
 </body>
 </html>
