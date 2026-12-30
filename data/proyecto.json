@@ -1033,16 +1033,16 @@
    "visible": true,
    "deleted": false,
    "createdAt": 1798578016259,
-   "updatedAt": 1798578023100,
+   "updatedAt": 1798633008533,
    "coords": [
-    -64.405603,
-    -32.120634
+    -64.406267,
+    -32.120642
    ],
-   "radius": 300,
+   "radius": 200,
    "mz": {},
    "stage": "PE 1/4",
-   "km": 10.375,
-   "off": 20,
+   "km": 10.575,
+   "off": 37,
    "gps": null,
    "snapped": false,
    "gpsOff": 5
@@ -1357,5 +1357,29 @@
    "off": 5
   }
  },
- "savedAt": "2026-12-30T12:16:30.197Z"
+ "savedAt": "2026-12-30T12:17:15.058Z",
+ "press": {
+  "updatedAt": 0,
+  "guide": {
+   "accred": "",
+   "accredUrl": "",
+   "briefing": "",
+   "press": "",
+   "hq": "",
+   "podium": "",
+   "notes": ""
+  },
+  "schedule": [],
+  "rules": null,
+  "entries": [],
+  "startInterval": 2,
+  "stageSpeed": 80,
+  "hospitals": {},
+  "services": {},
+  "closeMedia": 130,
+  "closeSpec": 180,
+  "closeMargin": 15,
+  "dates": {},
+  "reopen": {}
+ }
 }
