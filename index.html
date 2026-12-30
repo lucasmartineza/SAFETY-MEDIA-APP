@@ -834,11 +834,13 @@ const map=new maplibregl.Map({container:'map',center:[-64.38,-31.5],zoom:9,pitch
     {id:'places',type:'raster',source:'places',paint:{'raster-opacity':0.9}}]}});
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
 const NAV=window.SMNAV(map,{position:'top-right',stage:()=>cur,
-  bounds:()=>{if(!cur)return null;let a=[180,90,-180,-90];cur.line.forEach(([x,y])=>{a=[Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)]});return [[a[0],a[1]],[a[2],a[3]]]},
+  bounds:()=>{if(!cur)return ALLV?allBounds():null;let a=[180,90,-180,-90];cur.line.forEach(([x,y])=>{a=[Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)]});return [[a[0],a[1]],[a[2],a[3]]]},
   padding:()=>{const wide=innerWidth>700;return {top:wide?110:Math.round(innerHeight*0.45),bottom:wide?270:220,left:wide?450:50,right:wide?110:50}}});
 map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-right');
 
 let mapOk,mapReady=new Promise(r=>mapOk=r);
+let ALLV=false,DET_AT=false;const DETZ=12.5;
+const showDet=i=>(!ALLV&&cur&&(i.stage===cur.id||!i.stage))||map.getZoom()>=DETZ;
 let svcMarker=null,cur=null,sunMarker=null,hoverDot=null,pinMarkers=[],endMarkers=[];
 function el(html,cls){const d=document.createElement('div');d.className=cls||'';d.innerHTML=html;return d}
 
@@ -888,15 +890,17 @@ function init(){
   map.addLayer({id:'dleader',type:'line',source:'dleaders',paint:{'line-color':'#fff','line-width':1.5}});
   ['dzfill','dline'].forEach(l=>{map.on('click',l,e=>{const it=DATA&&DATA.items[e.features[0].properties.id];if(it)new maplibregl.Popup({closeButton:true,maxWidth:'320px'}).setLngLat(e.lngLat).setHTML(popupHTML(it)).addTo(map)});
     map.on('mouseenter',l,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',l,()=>map.getCanvas().style.cursor='')});
-  mapOk();select('PE 1/4');loadData();
+  mapOk();let st0='PE 1/4';try{st0=localStorage.getItem('sma-stage')||st0}catch(e){}select(st0);loadData();
 }
 map.on('load',init);{const tk=setInterval(()=>{if(map.style&&map.style._loaded){clearInterval(tk);init()}},150)}
 
 /* ---------- seleccionar tramo ---------- */
-$('stages').innerHTML=STAGES.map(s=>`<button data-id="${s.id}">${s.id}</button>`).join('');
+$('stages').innerHTML=`<button data-id="ALL">Ver todos</button>`+STAGES.map(s=>`<button data-id="${s.id}">${s.id}</button>`).join('');
 $('stages').onclick=e=>{const b=e.target.closest('button');if(b)select(b.dataset.id)};
 async function select(id){
-  await mapReady;
+  await mapReady;try{localStorage.setItem('sma-stage',id)}catch(e){}
+  if(id==='ALL'||!STAGES.some(s=>s.id===id)){if(id==='ALL')return selectAll();id=STAGES[1].id}
+  ALLV=false;document.body.classList.remove('allv');
   cur=STAGES.find(s=>s.id===id);if($('miniStage'))$('miniStage').value=id;
   document.querySelectorAll('#stages button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
   $('stinfo').innerHTML=`<b>${cur.id}${cur.name!==cur.id?' · '+cur.name:''}</b> — ${cur.len.toFixed(2)} km`;
@@ -908,6 +912,7 @@ async function select(id){
               new maplibregl.Marker({element:el('<span>F</span>','flag fin')}).setLngLat(cur.finish).addTo(map)];
   drawStage();drawSummary();drawRoute();
   if(!cur.loaded){$('load').style.display='block';await loadArea(cur,6500);cur.loaded=true;$('load').style.display='none'}
+  vis(['sbeam','srays','sbarglow','sbar'],SUN_ON&&$('tSun').checked);drawAllStages();drawData();
   updateSun();plusOnSelect();
 }
 
@@ -1152,7 +1157,7 @@ async function calcPlan(){const A=placeOf($('plFrom').value),B=placeOf($('plTo')
   out.innerHTML=h}
 $('plGo').onclick=calcPlan;
 function drawData(){
-  if(!map.getSource('dzones'))return;const L=dItems();
+  if(!map.getSource('dzones'))return;const LA=dItems(),L=LA.filter(i=>i.type==='media'||showDet(i));DET_AT=map.getZoom()>=DETZ;
   const on=id=>$(id).checked;
   map.getSource('dzones').setData({type:'FeatureCollection',features:on('tZones')?L.filter(i=>i.type==='zone').map(i=>({type:'Feature',properties:{id:i.id,c:DZK[i.kind]?.c||'#fff'},geometry:{type:'Polygon',coordinates:[[...i.coords,i.coords[0]]]}})):[]});
   map.getSource('dlines').setData({type:'FeatureCollection',features:on('tAccess')?L.filter(i=>i.type==='line').map(i=>({type:'Feature',properties:{id:i.id,c:DL[i.kind]?.c||'#fff'},geometry:{type:'LineString',coordinates:i.coords}})):[]});
@@ -1178,18 +1183,18 @@ function drawData(){
 async function pubPhoto(i){if(!i.path)return null;try{const r=await fetch(i.path);if(!r.ok)return null;const b=await r.blob(),u=URL.createObjectURL(b);
   const im=await new Promise((res,rej)=>{const x=new Image();x.onload=()=>res(x);x.onerror=rej;x.src=u});const k=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
   c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);return c.toDataURL('image/jpeg',0.82)}catch(e){return null}}
-window.SMVER('2.1','#panel .ver');
+window.SMVER('2.2','#panel .ver');
 /* ---- barra compacta, panel a pedido, botones Sol y Perfil ---- */
 let SUN_ON=true;
 try{if(localStorage.getItem('sma-panel')==='1'&&innerWidth>700)document.body.classList.add('panelOpen');if(localStorage.getItem('sma-sun')==='0'){SUN_ON=false;document.body.classList.add('sunOff')}if(localStorage.getItem('sma-prof')==='1')document.body.classList.add('profOn')}catch(e){}
 $('mlogo').src=document.querySelector('#codasur img')?.src||'';
-$('miniStage').innerHTML=STAGES.map(s=>`<option value="${s.id}">${s.id} · ${s.name}</option>`).join('');
+$('miniStage').innerHTML=`<option value="ALL">Ver todos · carrera completa</option>`+STAGES.map(s=>`<option value="${s.id}">${s.id} · ${s.name}</option>`).join('');
 $('miniStage').onchange=e=>select(e.target.value);
 const setPanel=on=>{document.body.classList.toggle('panelOpen',on);try{localStorage.setItem('sma-panel',on?'1':'0')}catch(e){};setTimeout(()=>{map.resize();drawProfile()},50)};
 $('miniOpen').onclick=()=>setPanel(true);$('pClose').onclick=()=>setPanel(false);
 $('miniSum').addEventListener('click',e=>{const b=e.target.closest('[data-mz]');if(b)openMZ(b.dataset.mz)});
 function setSun(on){SUN_ON=on;document.body.classList.toggle('sunOff',!on);try{localStorage.setItem('sma-sun',on?'1':'0')}catch(e){}
-  vis(['sbeam','srays','sbarglow','sbar'],on&&$('tSun').checked);drawStage();drawProfile();sunBtn&&sunBtn.classList.toggle('on',on)}
+  vis(['sbeam','srays','sbarglow','sbar'],on&&$('tSun').checked&&!ALLV);drawStage();drawProfile();sunBtn&&sunBtn.classList.toggle('on',on)}
 function setProf(on){document.body.classList.toggle('profOn',on);try{localStorage.setItem('sma-prof',on?'1':'0')}catch(e){}profBtn&&profBtn.classList.toggle('on',on);setTimeout(drawProfile,30)}
 let sunBtn=null,profBtn=null;
 class SmCtl{onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group smctl';
@@ -1204,7 +1209,7 @@ $('pdfBtn').onclick=async()=>{const times=Object.assign({},(DATA&&DATA.event&&DA
     describe:i=>{const d=i.type==='media'?{l:'Media Zone',c:'#0e8f84'}:i.type==='zone'?DZK[i.kind]:i.type==='line'?DL[i.kind]:i.type==='point'?DK[i.kind]:i.type==='photo'?{l:'Foto de referencia',c:'#ffffff'}:{l:'Llamador',c:'#9fe5dc'};return {tipo:(d&&d.l)||'',c:(d&&d.c)||'#ffffff',spot:SPOTL[i.spot],lens:lensFor(i.mm)}},
     photo:pubPhoto,
     beforeSnap:s=>map.getSource('stage').setData({type:'FeatureCollection',features:[{type:'Feature',properties:{c:'#ffffff'},geometry:{type:'LineString',coordinates:s.line}}]}),
-    afterAll:()=>{if(cur)select(cur.id)}})};
+    afterAll:()=>{if(ALLV)select('ALL');else if(cur)select(cur.id)}})};
 
 /* ---------- perfil ---------- */
 function drawProfile(){
@@ -1465,6 +1470,7 @@ function tilesFor(s){const set=new Set(),add=(src,z,x,y)=>set.add(src.replace('{
 let offBusy=false;
 function offState(){try{return JSON.parse(localStorage.getItem('sma-off')||'{}')}catch(e){return {}}}
 function offRender(){const b=$('offBox');if(!b)return;const st=offState(),done=cur&&st[cur.id];
+  if(!cur){b.innerHTML=`<div class="sub">${T('Elegí un tramo de la lista para descargarlo y usarlo sin señal.')}</div>`;window.SMI18N&&SMI18N.apply(b);return}
   b.innerHTML=!('caches' in window)?`<div class="pv warn">${T('Este navegador no permite guardar el mapa para usar sin señal.')}</div>`
    :`<div class="sub">${T('Descargá el tramo con wifi o buena señal, antes de salir. Guarda el mapa satelital alrededor del tramo y del camino desde la asistencia, los puntos, las fotos y esta guía.')}</div>
     ${done?`<div class="pv ok">✓ ${escH(cur.id)} ${T('guardado para usar sin señal')} · ${escH(new Date(done).toLocaleString({es:'es-AR',en:'en-GB',pt:'pt-BR'}[LANG()]))}</div>`:''}
@@ -1495,6 +1501,52 @@ $('cLang').value=LANG();$('cLang').onchange=e=>{window.SMI18N&&SMI18N.set(e.targ
     const bot=tb&&getComputedStyle(tb).display!=='none'?tb.getBoundingClientRect().top:innerHeight-80;const target=bot-24;
     const c=this.getElement()&&this.getElement().querySelector('.maplibregl-popup-content');if(c)c.style.maxHeight=Math.max(160,target-top-56)+'px';
     map.easeTo({center:this._lngLat,offset:[0,Math.round(target-innerHeight/2)],duration:450})}return r}}
+
+/* =====================================================================
+   VER TODOS: la carrera completa. Siempre se ven las Media Zones;
+   el resto de la info aparece al acercarse a un tramo o al elegirlo.
+   ===================================================================== */
+document.head.insertAdjacentHTML('beforeend',`<style>
+body.allv #tbar,body.allv #prof{display:none!important}
+.stlab{background:rgba(7,30,28,.92);color:#7fe8da;border:1.5px solid #7fe8da;border-radius:8px;padding:3px 8px;font:700 12.5px 'Space Grotesk',Inter;white-space:nowrap;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.stlab small{color:#cfeeea;font-weight:500;margin-left:4px}
+#sum .allrow{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+#sum .allrow b{font-family:'Space Grotesk',Inter}
+#miniSum .mzc small{opacity:.8;font-weight:500;margin-left:3px}
+</style>`);
+let stLabels=[];
+const allBounds=()=>{let a=[180,90,-180,-90];STAGES.forEach(s=>s.line.forEach(([x,y])=>{a=[Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)]}));return a};
+function drawAllStages(){if(!map.getSource('allst')){map.addSource('allst',{type:'geojson',data:{type:'FeatureCollection',features:STAGES.map(s=>({type:'Feature',properties:{id:s.id},geometry:{type:'LineString',coordinates:s.line}}))}});
+    map.addLayer({id:'allstc',type:'line',source:'allst',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#000','line-width':6,'line-opacity':0}},'scase');
+    map.addLayer({id:'allst',type:'line',source:'allst',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#ffffff','line-width':2,'line-opacity':0.35}},'scase');
+    map.on('click','allst',e=>{if(!ALLV)return;const f=e.features&&e.features[0];if(f&&map.getZoom()<DETZ)select(f.properties.id)});
+    map.on('mouseenter','allst',()=>{if(ALLV)map.getCanvas().style.cursor='pointer'});map.on('mouseleave','allst',()=>map.getCanvas().style.cursor='')}
+  map.setPaintProperty('allst','line-color',ALLV?'#7fe8da':'#ffffff');map.setPaintProperty('allst','line-width',ALLV?4:2);map.setPaintProperty('allst','line-opacity',ALLV?0.95:0.35);map.setPaintProperty('allstc','line-opacity',ALLV?0.55:0);
+  stLabels.forEach(m=>m.remove());stLabels=[];
+  if(ALLV)STAGES.forEach(s=>{const e=el('','stlab');e.innerHTML=`${escH(s.id)}<small>${s.len.toFixed(1).replace('.',',')} km</small>`;e.onclick=ev=>{ev.stopPropagation();select(s.id)};
+    stLabels.push(new maplibregl.Marker({element:e,anchor:'bottom',offset:[0,-6]}).setLngLat(s.pts[Math.floor(s.pts.length/2)].p).addTo(map))})}
+async function selectAll(){await mapReady;ALLV=true;cur=null;document.body.classList.add('allv');closeX();
+  $('miniStage').value='ALL';document.querySelectorAll('#stages button').forEach(b=>b.classList.toggle('on',b.dataset.id==='ALL'));
+  $('stinfo').innerHTML=`<b>${T('Carrera completa')}</b> — ${STAGES.length} ${T('tramos')}`;
+  endMarkers.forEach(m=>m.remove());endMarkers=[];
+  map.getSource('stage').setData({type:'FeatureCollection',features:[]});map.getSource('route').setData({type:'FeatureCollection',features:[]});
+  vis(['sbeam','srays','sbarglow','sbar'],false);$('tbMarks').innerHTML='';
+  drawAllStages();drawData();drawPlusMarkers();drawLive();loadWx();drawAllSummary();
+  const b=allBounds(),wide=innerWidth>700,top=($('mini').offsetParent?$('mini').getBoundingClientRect().bottom:20)+20;
+  map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:{top,bottom:wide?90:110,left:wide&&document.body.classList.contains('panelOpen')?380:40,right:wide?80:40},pitch:0,bearing:0,duration:900})}
+function drawAllSummary(){const D=dItems(),MZ=D.filter(i=>i.type==='media'&&i.coords);const tot=STAGES.reduce((a,s)=>a+s.len,0);
+  $('miniSum').innerHTML=`<b>${T('Carrera completa')}</b> · ${STAGES.length} ${T('tramos')} · ${tot.toFixed(1).replace('.',',')} km · ${MZ.length} Media Zones ${MZ.sort((a,b)=>STAGES.findIndex(s=>s.id===a.stage)-STAGES.findIndex(s=>s.id===b.stage)||(a.km??0)-(b.km??0)).map(z=>`<button class="mzc" data-mz="${escH(z.id)}">${FLAGH}${escH(z.title||'MZ')}<small>${escH(z.stage||'')}</small></button>`).join('')}
+    <div style="margin-top:3px">${T('Acercate a un tramo o elegilo en la lista para ver toda su información.')}</div>`;
+  $('sum').innerHTML=STAGES.map(s=>{const n=MZ.filter(z=>z.stage===s.id).length,r=ROUTES.meta[s.id];
+    return `<div class="allrow" data-st="${escH(s.id)}"><b>${escH(s.id)}</b><span>${escH(s.name)}<br><span style="color:var(--mute);font-size:12px">${s.len.toFixed(1).replace('.',',')} km${r?' · '+String(r.km).replace('.',',')+' km '+T('desde asistencia'):''}</span></span><span style="color:#7fe8da;font-weight:600;font-size:12.5px">${n?n+' MZ':''}</span></div>`}).join('');
+  $('sum').querySelectorAll('[data-st]').forEach(x=>x.onclick=()=>select(x.dataset.st));window.SMI18N&&SMI18N.apply($('sum'))}
+/* al cruzar el zoom de detalle se redibujan los puntos */
+map.on('zoomend',()=>{if((map.getZoom()>=DETZ)!==DET_AT)drawData()});
+{const _dm=drawMini;drawMini=function(){if(ALLV)return drawAllSummary();return _dm()}}
+{const _dl=drawLive;drawLive=function(){if(!ALLV)return _dl();const b=$('live');const parts=[];
+  if(LIVE&&LIVE.stages)for(const s of STAGES){const v=liveOf(s.id);if(v){const st=SMPRESS.STATUS[v.s]||SMPRESS.STATUS.ok;parts.push(`<span style="color:${st.c}">●</span> ${escH(s.id)}: ${escH(T(st.l))}${v.msg?' · '+escH(v.msg):''}`)}}
+  if(LIVE&&LIVE.general)parts.push('📢 '+escH(LIVE.general));b.innerHTML=parts.join('<br>');b.classList.toggle('on',parts.length>0);b.style.background='rgba(127,232,218,.14)';b.style.border='1px solid rgba(127,232,218,.5)'}}
+window.__sm={map,get DATA(){return DATA}};
 
 }
 </script>
