@@ -1427,9 +1427,64 @@
    ],
    "snapped": true,
    "gpsOff": 1
+  },
+  "myab9qlxsvw0s": {
+   "id": "myab9qlxsvw0s",
+   "type": "point",
+   "kind": "foto",
+   "title": "",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1798645801461,
+   "updatedAt": 1798645801837,
+   "coords": [
+    -64.285056,
+    -31.323245
+   ],
+   "gpsAcc": 35,
+   "stage": null,
+   "km": null,
+   "off": null,
+   "signal": {
+    "at": "2026-12-30T15:50:01.463Z",
+    "operator": "Personal",
+    "ok": true,
+    "ms": 26,
+    "mbps": 71.78,
+    "net": "4g"
+   }
+  },
+  "myaba8ywuxfbb": {
+   "id": "myaba8ywuxfbb",
+   "type": "media",
+   "kind": "",
+   "title": "MZ 3",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1798645825256,
+   "updatedAt": 1798645825260,
+   "coords": [
+    -64.613465,
+    -32.146945
+   ],
+   "radius": 300,
+   "mz": {},
+   "stage": "PE 2/5",
+   "km": 5.175,
+   "off": 5,
+   "gps": [
+    -64.613416,
+    -32.1472
+   ],
+   "snapped": true,
+   "gpsOff": 29
   }
  },
- "savedAt": "2026-12-30T15:49:06.873Z",
+ "savedAt": "2026-12-30T15:50:37.159Z",
  "press": {
   "updatedAt": 0,
   "guide": {
