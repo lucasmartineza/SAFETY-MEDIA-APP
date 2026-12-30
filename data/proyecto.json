@@ -1671,9 +1671,63 @@
    ],
    "snapped": true,
    "gpsOff": 25
+  },
+  "myabcvapr466f": {
+   "id": "myabcvapr466f",
+   "type": "media",
+   "kind": "",
+   "title": "MZ 11",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1798645947505,
+   "updatedAt": 1798645947508,
+   "coords": [
+    -64.500549,
+    -31.262129
+   ],
+   "radius": 300,
+   "mz": {},
+   "stage": "SH",
+   "km": 1.25,
+   "off": 0,
+   "gps": [
+    -64.500555,
+    -31.262094
+   ],
+   "snapped": true,
+   "gpsOff": 4
+  },
+  "myabdaufznlug": {
+   "id": "myabdaufznlug",
+   "type": "media",
+   "kind": "",
+   "title": "MZ 12",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1798645967655,
+   "updatedAt": 1798645967657,
+   "coords": [
+    -64.345258,
+    -30.871698
+   ],
+   "radius": 300,
+   "mz": {},
+   "stage": "PE 7",
+   "km": 14.575,
+   "off": 11,
+   "gps": [
+    -64.345253,
+    -30.87166
+   ],
+   "snapped": true,
+   "gpsOff": 4
   }
  },
- "savedAt": "2026-12-30T15:52:07.198Z",
+ "savedAt": "2026-12-30T15:52:52.220Z",
  "press": {
   "updatedAt": 0,
   "guide": {
