@@ -1833,9 +1833,90 @@
    ],
    "snapped": true,
    "gpsOff": 38
+  },
+  "myabensewqfs0": {
+   "id": "myabensewqfs0",
+   "type": "media",
+   "kind": "",
+   "title": "MZ 17",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1798646031086,
+   "updatedAt": 1798646031089,
+   "coords": [
+    -64.393671,
+    -31.041432
+   ],
+   "radius": 300,
+   "mz": {},
+   "stage": "PE 9",
+   "km": 11.675,
+   "off": 8,
+   "gps": [
+    -64.393671,
+    -31.041432
+   ],
+   "snapped": true,
+   "gpsOff": 0
+  },
+  "myabeu4vjf8kf": {
+   "id": "myabeu4vjf8kf",
+   "type": "media",
+   "kind": "",
+   "title": "MZ 18",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1798646039311,
+   "updatedAt": 1798646039314,
+   "coords": [
+    -64.399348,
+    -31.036717
+   ],
+   "radius": 300,
+   "mz": {},
+   "stage": "PE 9",
+   "km": 9.9,
+   "off": 11,
+   "gps": [
+    -64.399347,
+    -31.036717
+   ],
+   "snapped": true,
+   "gpsOff": 0
+  },
+  "myabf2ywgohdz": {
+   "id": "myabf2ywgohdz",
+   "type": "media",
+   "kind": "",
+   "title": "MZ 19",
+   "desc": "",
+   "msg": "",
+   "visible": true,
+   "deleted": false,
+   "createdAt": 1798646050760,
+   "updatedAt": 1798646050763,
+   "coords": [
+    -64.436641,
+    -31.01169
+   ],
+   "radius": 300,
+   "mz": {},
+   "stage": "PE 9",
+   "km": 0.9,
+   "off": 10,
+   "gps": [
+    -64.436719,
+    -31.011557
+   ],
+   "snapped": true,
+   "gpsOff": 16
   }
  },
- "savedAt": "2026-12-30T15:53:37.251Z",
+ "savedAt": "2026-12-30T15:54:16.489Z",
  "press": {
   "updatedAt": 0,
   "guide": {
