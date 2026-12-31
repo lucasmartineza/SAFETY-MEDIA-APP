@@ -1383,7 +1383,7 @@ function drawData(){
 async function pubPhoto(i){if(!i.path)return null;try{const r=await fetch(i.path);if(!r.ok)return null;const b=await r.blob(),u=URL.createObjectURL(b);
   const im=await new Promise((res,rej)=>{const x=new Image();x.onload=()=>res(x);x.onerror=rej;x.src=u});const k=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
   c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);return c.toDataURL('image/jpeg',0.82)}catch(e){return null}}
-window.SMVER('4.3','#panel .ver');
+window.SMVER('4.4','#panel .ver');
 /* ---- barra compacta, panel a pedido, botones Sol y Perfil ---- */
 let SUN_ON=true;
 try{if(localStorage.getItem('sma-panel')==='1'&&innerWidth>700)document.body.classList.add('panelOpen');if(localStorage.getItem('sma-sun')==='0'){SUN_ON=false;document.body.classList.add('sunOff')}if(localStorage.getItem('sma-prof')==='1')document.body.classList.add('profOn')}catch(e){}
@@ -2078,6 +2078,50 @@ saveF();
   const sb=document.querySelector('#xsB .sub');if(sb)sb.insertAdjacentHTML('afterend',`<button type="button" id="toPl" style="margin:-4px 0 10px;border:2px solid var(--edge);border-radius:10px;background:var(--orange);color:var(--ink);font:800 13.5px Archivo,Inter,sans-serif;min-height:42px;padding:0 12px;cursor:pointer">★ ${T('Filtrar lugares por estrellas y tipo')}</button>`);
   $('toPl')&&($('toPl').onclick=openPlaces);window.SMI18N&&SMI18N.apply($('xsB'))}}
 $('stBtn').onclick=()=>openStages();
+
+/* ===== v4.4 · Media Zones como pompas de jabón (look realista) ===== */
+{
+  let BUBTEX=null,bubs=[],bubRAF=0;
+  const bubTex=()=>{if(BUBTEX)return BUBTEX;const S=512,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),im=x.createImageData(S,S),d=im.data;
+    const L=[650,532,465],sm=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
+    const pane=(u,v,cx,cy,w,h,rot)=>{const cs=Math.cos(rot),sn=Math.sin(rot),du=u-cx,dv=v-cy,a=du*cs+dv*sn,b=-du*sn+dv*cs;const k=sm(w,w*.55,Math.abs(a))*sm(h,h*.55,Math.abs(b));const mull=Math.min(1,Math.abs(a)/(w*.07))*Math.min(1,Math.abs(b)/(h*.09));return k*(.35+.65*mull)};
+    for(let j=0;j<S;j++)for(let i=0;i<S;i++){const u=(i+.5)/S*2-1,v=(j+.5)/S*2-1,r=Math.hypot(u,v),o=(j*S+i)*4;if(r>1){d[o+3]=0;continue}
+      const z=Math.sqrt(1-r*r),fres=Math.pow(1-z,2.6);
+      let t=.62+.22*v+.09*Math.sin(5.2*u+2.6*Math.sin(3.1*v))+.06*Math.sin(8.3*v+1.7*u)+.04*Math.sin(13*(u+v));
+      let R=0,G=0,B=0;[R,G,B]=L.map(l=>.5+.5*Math.cos(2*Math.PI*t*2.4*(550/l)));
+      const sat=.55;R=1-sat+sat*R;G=1-sat+sat*G;B=1-sat+sat*B;
+      let a=.03+.5*fres;
+      // reflejo de ventana arriba a la izquierda y uno chico abajo a la derecha
+      const w1=pane(u,v,-.42,-.46,.2,.14,-.35)*.62,w2=pane(u,v,.5,.56,.07,.05,-.35)*.3,rim=sm(.955,.995,r)*.28;
+      const hw=Math.max(w1,w2,rim);R=R*(1-hw)+hw;G=G*(1-hw)+hw;B=B*(1-hw)+hw;a=Math.min(.92,a+hw*.9);
+      d[o]=R*255;d[o+1]=G*255;d[o+2]=B*255;d[o+3]=a*255}
+    x.putImageData(im,0,0);return BUBTEX=c.toDataURL()};
+  const NS='http://www.w3.org/2000/svg';let bn=0;
+  const mkBub=z=>{const e=document.createElement('div');e.className='smbub';e.style.cssText='width:0;height:0;pointer-events:none;z-index:1';
+    const id='bubc'+(++bn);e.innerHTML=`<svg width="1" height="1" style="position:absolute;left:0;top:0;overflow:visible;pointer-events:none" aria-hidden="true"><defs><clipPath id="${id}"><path/></clipPath></defs><path class="bk" fill="none" stroke="var(--fill2)" stroke-width="1"/><path class="gd" fill="rgba(200,245,250,.05)"/><image clip-path="url(#${id})" preserveAspectRatio="none" href="${bubTex()}"/><path class="fr" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.1"/></svg>`;
+    const m=new maplibregl.Marker({element:e,anchor:'center',pitchAlignment:'viewport',rotationAlignment:'viewport'}).setLngLat(z.coords).addTo(map);
+    return {m,e,z,cp:e.querySelector('clipPath path'),img:e.querySelector('image'),bk:e.querySelector('.bk'),gd:e.querySelector('.gd'),fr:e.querySelector('.fr'),k:''}};
+  const off=(ll,dx,dy)=>{const R=6378137,la=ll[1]*Math.PI/180;return [ll[0]+dx/(R*Math.cos(la))*180/Math.PI,ll[1]+dy/R*180/Math.PI]};
+  const updBub=()=>{bubRAF=0;const W=map.getContainer().clientWidth,H=map.getContainer().clientHeight;
+    bubs.forEach(b=>{const r=b.z.radius||300,ll=b.z.coords,c=map.project(ll);
+      if(c.x<-W||c.x>2*W||c.y<-H||c.y>2*H){b.e.style.display='none';return}
+      let mx=0,my=0;for(let a=0;a<8;a++){const p=map.project(off(ll,r*Math.cos(a*Math.PI/4),r*Math.sin(a*Math.PI/4)));mx=Math.max(mx,Math.abs(p.x-c.x));my=Math.max(my,Math.abs(p.y-c.y))}
+      const Rx=Math.round(mx*2)/2,Ry=Math.max(1,Math.round(my*2)/2);
+      if(Rx<9||Rx>2400){b.e.style.display='none';return}b.e.style.display='';
+      const k=Rx+'|'+Ry;if(k===b.k)return;b.k=k;
+      const sil=`M${-Rx} 0 A${Rx} ${Rx} 0 0 1 ${Rx} 0 A${Rx} ${Ry} 0 0 1 ${-Rx} 0 Z`;
+      b.cp.setAttribute('d',sil);b.img.setAttribute('x',-Rx);b.img.setAttribute('y',-Rx);b.img.setAttribute('width',2*Rx);b.img.setAttribute('height',2*Rx);
+      b.bk.setAttribute('d',`M${-Rx} 0 A${Rx} ${Ry} 0 0 1 ${Rx} 0`);
+      b.gd.setAttribute('d',`M${-Rx} 0 A${Rx} ${Ry} 0 1 0 ${Rx} 0 A${Rx} ${Ry} 0 1 0 ${-Rx} 0 Z`);
+      b.fr.setAttribute('d',`M${-Rx} 0 A${Rx} ${Ry} 0 0 0 ${Rx} 0`)})};
+  const qBub=()=>{if(!bubRAF)bubRAF=requestAnimationFrame(updBub)};
+  window.drawBubbles=()=>{bubs.forEach(b=>b.m.remove());bubs=[];
+    try{['dmzfill','dmzline'].forEach(l=>map.getLayer(l)&&map.setLayoutProperty(l,'visibility','none'))}catch(e){}
+    if(!$('tMz')||!$('tMz').checked)return;
+    dItems().filter(i=>i.type==='media'&&i.coords&&passFilt(i)).forEach(z=>bubs.push(mkBub(z)));updBub()};
+  const _dd4=drawData;drawData=function(){_dd4.apply(this,arguments);try{drawBubbles()}catch(e){console.warn(e)}};
+  map.on('move',qBub);map.on('resize',qBub);
+}
 
 }
 </script>
