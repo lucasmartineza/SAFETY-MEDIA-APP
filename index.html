@@ -1383,7 +1383,7 @@ function drawData(){
 async function pubPhoto(i){if(!i.path)return null;try{const r=await fetch(i.path);if(!r.ok)return null;const b=await r.blob(),u=URL.createObjectURL(b);
   const im=await new Promise((res,rej)=>{const x=new Image();x.onload=()=>res(x);x.onerror=rej;x.src=u});const k=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
   c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);return c.toDataURL('image/jpeg',0.82)}catch(e){return null}}
-window.SMVER('4.1','#panel .ver');
+window.SMVER('4.2','#panel .ver');
 /* ---- barra compacta, panel a pedido, botones Sol y Perfil ---- */
 let SUN_ON=true;
 try{if(localStorage.getItem('sma-panel')==='1'&&innerWidth>700)document.body.classList.add('panelOpen');if(localStorage.getItem('sma-sun')==='0'){SUN_ON=false;document.body.classList.add('sunOff')}if(localStorage.getItem('sma-prof')==='1')document.body.classList.add('profOn')}catch(e){}
@@ -2386,6 +2386,79 @@ input[type=text],input[type=time],input[type=number],input[type=password],input[
 /* Info de un tramo: solo de qué se trata el tramo (sin sol, fecha, hora, vista, capas ni referencias) */
 #panel .sec:has(#date),#panel .sec:has(.rot),#panel .sec:has(#tHill),#panel .sec:has(.leg){display:none!important}
 #panel .pass{display:none!important}
+/* v4.2 · vidrio gelatina: brillo en el canto (todos los navegadores) y cyan más profundo para leer al sol */
+:root{--grad:linear-gradient(135deg,#00959B,#00646A)}
+.glass,.maplibregl-ctrl-group,#tbar,#prof,#mini,#xs,#mzf,#panel,#side,#tools,#field,#stageSel{border-color:rgba(255,255,255,.08)!important;box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.3),inset -1px -1px 1px rgba(255,255,255,.1),inset 0 0 24px rgba(255,255,255,.05),0 14px 34px rgba(0,0,0,.45)!important}
+.lgOn .lgEl{background:rgba(12,14,15,.5)!important}
+.lgOn #cbtn.lgEl{background:rgba(31,166,80,.78)!important}
+html body #cbtn{box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.45),0 8px 20px rgba(31,166,80,.4)!important}
+#sos{box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.45),0 8px 24px rgba(229,50,45,.45)!important}
+.mb2 .or{background:var(--grad)!important}
 </style>
-</body>
+<script>/* v4.2 · vidrio gelatina: el borde de los paneles chicos dobla el mapa de atrás.
+   Solo en Chrome/Edge de compu y Android (Safari y los navegadores del iPhone no lo soportan: ahí queda vidrio con brillo en el borde). */
+(function(){
+  var ua=navigator.userAgent;
+  var ok=/Chrome\/|Chromium|Edg\//.test(ua)&&!/iPhone|iPad|iPod|CriOS|FxiOS/.test(ua);
+  try{if(matchMedia('(prefers-reduced-transparency: reduce)').matches)ok=false}catch(e){}
+  document.documentElement.classList.add(ok?'lgOn':'lgOff');
+  if(!ok)return;
+  var SEL='#mini,#tbar,#prof,#cbtn,#cleanOff,#live,#tools,#stageSel,#field,#sideTg,#fMin,#brand,.maplibregl-ctrl-group,.smgpsHud';
+  var MAXAREA=210000,NS='http://www.w3.org/2000/svg',cache={},n=0,svg;
+  function mapURL(w,h,r,band){
+    var k=w+'x'+h+'x'+r+'x'+band;if(cache[k])return cache[k];
+    var c=document.createElement('canvas');c.width=w;c.height=h;
+    var x=c.getContext('2d'),im=x.createImageData(w,h),d=im.data,hx=w/2-r,hy=h/2-r;
+    for(var j=0;j<h;j++)for(var i=0;i<w;i++){
+      var px=i+.5-w/2,py=j+.5-h/2,qx=Math.abs(px)-hx,qy=Math.abs(py)-hy,ox=Math.max(qx,0),oy=Math.max(qy,0);
+      var ins=-(Math.hypot(ox,oy)+Math.min(Math.max(qx,qy),0)-r),nx,ny;
+      if(qx>0&&qy>0){var l=Math.hypot(ox,oy)||1;nx=ox/l*Math.sign(px);ny=oy/l*Math.sign(py)}
+      else if(qx>qy){nx=Math.sign(px);ny=0}else{nx=0;ny=Math.sign(py)}
+      var t=1-ins/band;t=t<0?0:t>1?1:t;var m=Math.pow(t,2.2),o=(j*w+i)*4;
+      d[o]=128+127*nx*m;d[o+1]=128+127*ny*m;d[o+2]=128;d[o+3]=255;
+    }
+    x.putImageData(im,0,0);return cache[k]=c.toDataURL();
+  }
+  function radius(el,w,h){
+    var r=parseFloat(getComputedStyle(el).borderTopLeftRadius)||0;
+    if(/%/.test(getComputedStyle(el).borderTopLeftRadius))r=Math.min(w,h)*r/100;
+    return Math.min(r,w/2,h/2);
+  }
+  function build(el){
+    var w=Math.round(el.offsetWidth/4)*4,h=Math.round(el.offsetHeight/4)*4;
+    if(!w||!h||w*h>MAXAREA){off(el);return}
+    var key=w+'x'+h;if(el._lgKey===key)return;el._lgKey=key;
+    var r=radius(el,w,h),band=Math.max(10,Math.min(22,Math.min(w,h)*.3)),scale=Math.round(band*2);
+    var id=el._lgId||(el._lgId='lgf'+(++n)),f=document.getElementById(id);
+    if(!f){f=document.createElementNS(NS,'filter');f.id=id;svg.appendChild(f)}
+    ['x','y'].forEach(function(a){f.setAttribute(a,'0')});
+    f.setAttribute('width',w);f.setAttribute('height',h);
+    f.setAttribute('filterUnits','userSpaceOnUse');f.setAttribute('primitiveUnits','userSpaceOnUse');
+    f.setAttribute('color-interpolation-filters','sRGB');
+    f.innerHTML='<feImage href="'+mapURL(w,h,Math.round(r),Math.round(band))+'" x="0" y="0" width="'+w+'" height="'+h+'" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="'+scale+'" xChannelSelector="R" yChannelSelector="G"/>';
+    var v='url(#'+id+') blur(7px) saturate(1.5) brightness(.8)';
+    el.style.setProperty('backdrop-filter',v,'important');el.style.setProperty('-webkit-backdrop-filter',v,'important');
+    el.classList.add('lgEl');
+  }
+  function off(el){
+    if(!el.classList.contains('lgEl'))return;
+    el.style.removeProperty('backdrop-filter');el.style.removeProperty('-webkit-backdrop-filter');
+    el.classList.remove('lgEl');el._lgKey=null;
+  }
+  var ro=new ResizeObserver(function(es){es.forEach(function(e){build(e.target)})});
+  function scan(){
+    document.querySelectorAll(SEL).forEach(function(el){
+      if(el._lg)return;
+      for(var p=el.parentElement;p;p=p.parentElement)if(p._lg)return; /* nunca vidrio dentro de vidrio */
+      el._lg=1;ro.observe(el);build(el);
+    });
+  }
+  function start(){
+    svg=document.createElementNS(NS,'svg');svg.setAttribute('width','0');svg.setAttribute('height','0');svg.setAttribute('aria-hidden','true');
+    svg.style.cssText='position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+    document.body.appendChild(svg);scan();setInterval(scan,2000);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script></body>
 </html>
