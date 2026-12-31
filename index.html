@@ -1383,7 +1383,7 @@ function drawData(){
 async function pubPhoto(i){if(!i.path)return null;try{const r=await fetch(i.path);if(!r.ok)return null;const b=await r.blob(),u=URL.createObjectURL(b);
   const im=await new Promise((res,rej)=>{const x=new Image();x.onload=()=>res(x);x.onerror=rej;x.src=u});const k=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
   c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);return c.toDataURL('image/jpeg',0.82)}catch(e){return null}}
-window.SMVER('4.2','#panel .ver');
+window.SMVER('4.3','#panel .ver');
 /* ---- barra compacta, panel a pedido, botones Sol y Perfil ---- */
 let SUN_ON=true;
 try{if(localStorage.getItem('sma-panel')==='1'&&innerWidth>700)document.body.classList.add('panelOpen');if(localStorage.getItem('sma-sun')==='0'){SUN_ON=false;document.body.classList.add('sunOff')}if(localStorage.getItem('sma-prof')==='1')document.body.classList.add('profOn')}catch(e){}
@@ -2394,8 +2394,14 @@ input[type=text],input[type=time],input[type=number],input[type=password],input[
 html body #cbtn{box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.45),0 8px 20px rgba(31,166,80,.4)!important}
 #sos{box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.45),0 8px 24px rgba(229,50,45,.45)!important}
 .mb2 .or{background:var(--grad)!important}
+/* v4.3 · menos desenfoque: el vidrio deja ver el mapa atrás; el tinte oscuro mantiene el texto legible */
+:root{--glass:rgba(12,14,15,.7)}
+.glass,#xs,#mzf,#panel,#side,#field,#tools{-webkit-backdrop-filter:blur(5px) saturate(1.4) brightness(.85)!important;backdrop-filter:blur(5px) saturate(1.4) brightness(.85)!important}
+.maplibregl-ctrl-group,#stageSel,#sideTg,#fMin,#cleanOff,#tmsig,#live{-webkit-backdrop-filter:blur(2px) saturate(1.4) brightness(.85)!important;backdrop-filter:blur(2px) saturate(1.4) brightness(.85)!important}
+.maplibregl-popup-content{-webkit-backdrop-filter:blur(5px) saturate(1.4)!important;backdrop-filter:blur(5px) saturate(1.4)!important;background:rgba(12,14,15,.82)!important}
+.lgOn .lgEl{background:rgba(12,14,15,.56)!important}
 </style>
-<script>/* v4.2 · vidrio gelatina: el borde de los paneles chicos dobla el mapa de atrás.
+<script>/* v4.3 · vidrio gelatina: el borde de los paneles chicos dobla el mapa de atrás.
    Solo en Chrome/Edge de compu y Android (Safari y los navegadores del iPhone no lo soportan: ahí queda vidrio con brillo en el borde). */
 (function(){
   var ua=navigator.userAgent;
@@ -2436,7 +2442,7 @@ html body #cbtn{box-shadow:inset 1.5px 1.5px 1px rgba(255,255,255,.45),0 8px 20p
     f.setAttribute('filterUnits','userSpaceOnUse');f.setAttribute('primitiveUnits','userSpaceOnUse');
     f.setAttribute('color-interpolation-filters','sRGB');
     f.innerHTML='<feImage href="'+mapURL(w,h,Math.round(r),Math.round(band))+'" x="0" y="0" width="'+w+'" height="'+h+'" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="'+scale+'" xChannelSelector="R" yChannelSelector="G"/>';
-    var v='url(#'+id+') blur(7px) saturate(1.5) brightness(.8)';
+    var v='url(#'+id+') blur('+(w*h>40000?2.5:1)+'px) saturate(1.5) brightness(.74)';
     el.style.setProperty('backdrop-filter',v,'important');el.style.setProperty('-webkit-backdrop-filter',v,'important');
     el.classList.add('lgEl');
   }
